@@ -1,0 +1,202 @@
+#!/bin/sh
+# mh7601-mode: switch between "main router" <-> "access point" (ethernet mesh satellite, stage 6).
+#
+#   mh7601-mode status                 current mode, whether a confirmation is pending
+#   mh7601-mode plan ap|router         dry run on a copy of the configs: which UCI options will change
+#   mh7601-mode apply ap|router [s]    apply; without confirm within s seconds (default 300) auto-rollback
+#   mh7601-mode confirm                confirm (stop the timer)
+#   mh7601-mode rollback               restore the configs saved before apply
+#   mh7601-mode boot                   (init, before the network) if apply was not confirmed before a reboot: rollback
+#
+# ap mode: LAN static (mh7601.main.ap_ipaddr, default .2 of the LAN network), gateway/dns = mh7601.main.ap_gateway
+# (default .1 of the LAN network), br-lan gets eth1 + eth0 (ap_uplink_wan=1: the cable can go into any port), WAN off,
+# DHCP server off, activity accounting off (client DNS goes through the main router). Wi-Fi is not changed.
+# router mode: restore the config snapshot taken on the first switch to ap (or the defaults).
+
+CONFS="network dhcp system mh7601"
+ST=/etc/mh7601
+PENDING=$ST/mode-pending		# "<mode> <deadline uptime> <timer pid>"
+BACKUP=$ST/mode-backup		# configs before the last apply (for rollback)
+ROUTER_SNAP=$ST/mode-router	# snapshot of router mode (to return from ap)
+LOGT=mh7601-mode
+
+log() { logger -t $LOGT "$*"; echo "$*"; }
+cfg() { v=$(uci -q get mh7601.main.$1); echo "${v:-$2}"; }
+up() { cut -d. -f1 /proc/uptime; }
+# default ap-mode addresses: .2 / .1 of the current LAN network (before the switch it is the main router's network)
+lan_pfx() { local ip; ip=$(uci -q get network.lan.ipaddr); ip=${ip:-192.168.1.1}; echo "${ip%.*}"; }
+ap_ip() { cfg ap_ipaddr "$(lan_pfx).2"; }
+ap_gw() { cfg ap_gateway "$(lan_pfx).1"; }
+
+# $1 = confdir (/etc/config or a copy for plan)
+uci_ap() {
+	local c="-c $1" ip mask gw ifn host
+	ip=$(ap_ip); mask=$(cfg ap_netmask 255.255.255.0); gw=$(ap_gw)
+	host=$(cfg ap_hostname MH7601-AP)
+	ifn="eth1"; [ "$(cfg ap_uplink_wan 1)" = 1 ] && ifn="eth1 eth0"
+	uci $c batch <<-EOF
+		set network.lan.proto='static'
+		set network.lan.ipaddr='$ip'
+		set network.lan.netmask='$mask'
+		set network.lan.gateway='$gw'
+		delete network.lan.dns
+		add_list network.lan.dns='$gw'
+		set network.lan.ifname='$ifn'
+		set network.wan.proto='none'
+		set network.wan.auto='0'
+		delete network.wan.ifname
+		set dhcp.lan.ignore='1'
+		set system.@system[0].hostname='$host'
+		set mh7601.main.mode='ap'
+		set mh7601.activity.enabled='0'
+		commit
+	EOF
+}
+
+# return to router: the snapshot if there is one, otherwise default LAN/WAN/DHCP values
+uci_router() {
+	local d="$1" f
+	if [ -d $ROUTER_SNAP ]; then
+		for f in $CONFS; do [ -f $ROUTER_SNAP/$f ] && cp -p $ROUTER_SNAP/$f $d/$f; done
+		uci -c $d set mh7601.main.mode='router'; uci -c $d commit mh7601
+		return
+	fi
+	uci -c "$d" batch <<-EOF
+		set network.lan.proto='static'
+		set network.lan.ipaddr='192.168.1.1'
+		set network.lan.netmask='255.255.255.0'
+		delete network.lan.gateway
+		delete network.lan.dns
+		set network.lan.ifname='eth1 eth2 eth3 eth4'
+		set network.wan.proto='dhcp'
+		set network.wan.ifname='eth0'
+		delete network.wan.auto
+		delete dhcp.lan.ignore
+		set mh7601.main.mode='router'
+		commit
+	EOF
+}
+
+current() { cfg mode router; }
+
+check_target() {
+	case "$1" in ap|router) ;; *) echo "mode: ap or router" >&2; exit 2 ;; esac
+	case "$1" in ap) # without ap_ipaddr in the same subnet as the gateway we would lose access
+		local ip gw; ip=$(ap_ip); gw=$(ap_gw)
+		[ "${ip%.*}" = "${gw%.*}" ] || { echo "ap_ipaddr and ap_gateway must be in the same /24" >&2; exit 2; }
+		[ "$ip" != "$gw" ] || { echo "ap_ipaddr cannot equal ap_gateway" >&2; exit 2; } ;;
+	esac
+}
+
+# print the differences between "uci show" of two directories (there is no diff on the router)
+show_diff() {
+	local a=/tmp/mh7601-mode.a b=/tmp/mh7601-mode.b f
+	: > $a; : > $b
+	for f in $CONFS; do uci -c "$1" show $f 2>/dev/null >> $a; uci -c "$2" show $f 2>/dev/null >> $b; done
+	awk 'NR == FNR { o[$0] = 1; next } !($0 in o) { print "  + " $0 }' $a $b | grep -v -E "password|key="
+	awk 'NR == FNR { n[$0] = 1; next } !($0 in n) { print "  - " $0 }' $b $a | grep -v -E "password|key="
+	rm -f $a $b
+}
+
+cmd_plan() {
+	local t="$1" d=/tmp/mh7601-mode.plan f
+	check_target "$t"
+	rm -rf $d; mkdir -p $d
+	for f in $CONFS; do cp /etc/config/$f $d/; done
+	if [ "$t" = ap ]; then uci_ap $d; else uci_router $d; fi
+	echo "Mode now: $(current), plan: $t. UCI changes:"
+	show_diff /etc/config $d
+	[ "$t" = ap ] && echo "Services: odhcpd stop/disable (if present), mh7601-activity turns off; network: reload_config."
+	rm -rf $d
+}
+
+services_for() {
+	if [ "$1" = ap ]; then
+		[ -x /etc/init.d/odhcpd ] && { /etc/init.d/odhcpd stop; /etc/init.d/odhcpd disable; }
+	else
+		[ -x /etc/init.d/odhcpd ] && [ -f $BACKUP/odhcpd.enabled ] && { /etc/init.d/odhcpd enable; /etc/init.d/odhcpd start; }
+	fi
+}
+
+cmd_apply() {
+	local t="$1" tmo="${2:-300}" f pid
+	check_target "$t"
+	[ -f $PENDING ] && { echo "the previous mode change is not confirmed yet (mh7601-mode confirm|rollback)" >&2; exit 3; }
+	case "$tmo" in ''|*[!0-9]*) tmo=300 ;; esac; [ "$tmo" -lt 60 ] && tmo=60
+	mkdir -p $BACKUP
+	for f in $CONFS; do cp -p /etc/config/$f $BACKUP/$f; done
+	rm -f $BACKUP/odhcpd.enabled
+	[ -x /etc/init.d/odhcpd ] && /etc/init.d/odhcpd enabled && touch $BACKUP/odhcpd.enabled
+	if [ "$t" = ap ] && [ "$(current)" = router ]; then
+		rm -rf $ROUTER_SNAP; mkdir -p $ROUTER_SNAP
+		for f in $CONFS; do cp -p /etc/config/$f $ROUTER_SNAP/$f; done
+	fi
+
+	# rollback timer detached from the session (survives an SSH/HTTP drop)
+	# (the firmware has no nohup: the timer used to silently not start; start-stop-daemon -b with the script itself)
+	start-stop-daemon -S -b -x /usr/sbin/mh7601-mode -- timer "$tmo"
+	echo "$t $(( $(up) + tmo )) -" > $PENDING
+	sync
+	log "switching to mode $t; automatic rollback in $tmo s without confirmation"
+
+	if [ "$t" = ap ]; then uci_ap /etc/config; else uci_router /etc/config; fi
+	services_for "$t"
+	/etc/init.d/mh7601-activity reload 2>/dev/null
+	reload_config
+	log "mode $t applied; LAN address: $(uci -q get network.lan.ipaddr)"
+}
+
+cmd_confirm() {
+	local t d pid
+	[ -f $PENDING ] || { echo "nothing to confirm"; return 0; }
+	read t d pid < $PENDING
+	kill_timer
+	rm -f $PENDING; sync
+	log "mode $t confirmed"
+}
+
+cmd_rollback() {
+	local f why="${1:-manual}"
+	[ -d $BACKUP ] || { echo "no saved configs" >&2; exit 1; }
+	log "mode rollback ($why): restoring the configs saved before the change"
+	for f in $CONFS; do [ -f $BACKUP/$f ] && cp -p $BACKUP/$f /etc/config/$f; done
+	rm -f $PENDING; sync
+	[ "$why" = boot ] && return 0	# the network has not started yet, normal boot continues
+	[ "$why" = timeout ] || kill_timer
+	services_for "$(current)"
+	/etc/init.d/mh7601-activity reload 2>/dev/null
+	reload_config
+	log "rollback done, mode: $(current), LAN address: $(uci -q get network.lan.ipaddr)"
+}
+
+# timer = sh + a child sleep: kill both (otherwise sleep stays an orphan until the pause ends); the firmware has no pkill
+kill_timer() {
+	local p c
+	for p in $(pgrep -f "mh7601-mode timer"); do
+		for c in $(grep -l "^PPid:[[:space:]]*$p\$" /proc/[0-9]*/status 2>/dev/null); do c=${c#/proc/}; kill ${c%%/*} 2>/dev/null; done
+		kill $p 2>/dev/null
+	done
+}
+
+cmd_status() {
+	local t d pid
+	echo "mode=$(current)"
+	if [ -f $PENDING ]; then
+		read t d pid < $PENDING
+		echo "pending=$t"
+		echo "remaining=$(( d - $(up) ))"
+	fi
+	echo "lan=$(uci -q get network.lan.ipaddr)"
+}
+
+case "$1" in
+	status) cmd_status ;;
+	plan) cmd_plan "$2" ;;
+	apply) cmd_apply "$2" "$3" ;;
+	confirm) cmd_confirm ;;
+	rollback) cmd_rollback "$2" ;;
+	boot) [ -f $PENDING ] && cmd_rollback boot; exit 0 ;;
+	timer) sleep "$2"; [ -f $PENDING ] && cmd_rollback timeout ;;	# internal (apply)
+	later) shift; sleep 2; exec /usr/sbin/mh7601-mode "$@" ;;	# internal (rpcd: reply before the network changes)
+	*) sed -n '2,10p' "$0"; exit 1 ;;
+esac

@@ -1,0 +1,13 @@
+# Put your custom commands here that should be executed once
+# the system init finished. By default this file does nothing.
+
+# Persistent access: the Minim flags in /tmp are gone after a reboot
+echo -n 1 > /tmp/enable_admin
+touch /tmp/sshd_enable && /etc/init.d/dropbear restart
+
+# EEE off on WAN: normally already done by /etc/init.d/mh7601-eee before the network starts. This is only a fallback
+# if EEE is still on: ethtool on a link that is up reconnects eth0 and drops PPPoE
+( sleep 10; ethtool --show-eee eth0 | grep -q "EEE status: enabled" && ethtool --set-eee eth0 eee off &&
+	logger -t mh7601-eee "EEE disabled from rc.local (eth0 link reconnected)" ) &
+
+exit 0

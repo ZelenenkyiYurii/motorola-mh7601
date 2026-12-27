@@ -1,0 +1,20 @@
+#!/bin/sh /etc/rc.common
+# LED shows real router state (stage 4). Replaces update_leds (Minim).
+# STOP=00 so we exit before K01led shows the reboot sequence.
+
+START=99
+STOP=00
+USE_PROCD=1
+
+start_service() {
+	procd_open_instance
+	procd_set_param command /usr/sbin/led-status.sh
+	procd_set_param respawn 3600 5 0
+	# reload_config -> restart when the colors (led_status) or the router/ap mode (mh7601) change
+	procd_set_param file /etc/config/led_status /etc/config/mh7601
+	procd_close_instance
+}
+
+service_triggers() {
+	procd_add_reload_trigger led_status mh7601
+}

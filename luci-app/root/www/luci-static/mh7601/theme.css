@@ -1,0 +1,31 @@
+/* motorola-mesh: "MH7601" theme on top of the Bootstrap styles (cascade.css, mobile.css). Menu: resources/mh7601/menu.js */
+
+/* active top menu item */
+header .nav > li.active > a { color: #fff; background: rgba(255, 255, 255, 0.12); }
+
+/* "Advanced": categories, submenu on the right (PC: hover or click) */
+header .nav .mh-advanced > .dropdown-menu { overflow: visible; }
+header .nav .mh-cat { position: relative; }
+header .nav .mh-cat > a.mh-cat-link::after {
+	content: ""; float: right; margin: 6px -8px 0 8px;
+	border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 4px solid #999;
+}
+header .nav .mh-cat.active > a { color: #fff; }
+header .nav .mh-sub {
+	position: absolute; left: -9999px; top: -6px; z-index: 901;
+	min-width: 180px; max-width: 260px; margin: 0; padding: 6px 0; list-style: none;
+	background-color: #333; border-radius: 0 6px 6px 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+header .nav .mh-sub li a { display: block; padding: 4px 15px; color: #999; white-space: nowrap; }
+header .nav .mh-sub li a:hover { background-color: #191919; color: #fff; text-decoration: none; }
+header .nav .mh-cat:hover > .mh-sub,
+header .nav .mh-cat.open > .mh-sub { left: 100%; }
+
+/* narrow screen: submenu under the category (does not overflow the edge), by tap only */
+@media screen and (max-width: 600px) {
+	header .nav .mh-advanced > .dropdown-menu { max-height: 70vh; overflow-y: auto; }
+	header .nav .mh-sub { position: static; display: none; box-shadow: none; border-radius: 0; padding: 0 0 4px 12px; }
+	header .nav .mh-cat:hover > .mh-sub { left: auto; }
+	header .nav .mh-cat.open > .mh-sub { display: block; }
+	header .nav .mh-cat > a.mh-cat-link::after { transform: rotate(90deg); }
+}

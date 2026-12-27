@@ -1,0 +1,672 @@
+#!/bin/sh
+# rpcd exec backend of the MH7601 panel (ubus object "mh7601").
+# rpcd protocol: "$0 list" -> JSON description of the methods; "$0 call <method>" -> arguments on stdin, JSON on stdout.
+# Stage 5.2: status (read). Stage 5.5: zones (read), led_preview (show a color on the LED for a few seconds).
+# Stage 5B: status.sys (resources), clients, logs (read). Stage 6: mode_* (router/ap mode). Stage B: mesh_* (satellites).
+# Stage 7: backhaul_status (read), mesh_backhaul (satellite backhaul choice; only with mh7601.backhaul.experimental=1).
+
+. /usr/share/libubox/jshn.sh
+. /usr/share/mh7601/mesh-hosts.sh
+
+wl_ssid() {
+	# "Current SSID: "name"" -> name
+	wl -i "$1" ssid 2>/dev/null | sed -n 's/^Current SSID: "\(.*\)"$/\1/p'
+}
+
+add_radio() {
+	local ifc="$1" band="$2" up chanspec clients t
+	up=$(wl -i "$ifc" bss 2>/dev/null)
+	chanspec=$(wl -i "$ifc" chanspec 2>/dev/null | cut -d' ' -f1)
+	clients=$(wl -i "$ifc" assoclist 2>/dev/null | grep -c '^assoclist')
+	json_add_object
+	json_add_string ifname "$ifc"
+	json_add_string band "$band"
+	json_add_boolean up "$([ "$up" = up ] && echo 1 || echo 0)"
+	json_add_string ssid "$(wl_ssid "$ifc")"
+	json_add_string chanspec "$chanspec"
+	json_add_string chanspec_hex "$(wl -i "$ifc" chanspec 2>/dev/null | sed -n 's/.*(\(0x[0-9a-f]*\)).*/\1/p')"
+	json_add_string bssid "$(wl -i "$ifc" cur_etheraddr 2>/dev/null | awk '{print tolower($2)}')"
+	json_add_int clients "${clients:-0}"
+	# radio temperature, °C (physical wl0/wl1 only; "37 (0x25)")
+	case "$ifc" in *.*) ;; *) t=$(wl -i "$ifc" phy_tempsense 2>/dev/null | awk '$1 ~ /^[0-9]+$/ {print $1}'); [ -n "$t" ] && json_add_int temp "$t" ;; esac
+	json_close_object
+}
+
+method_status() {
+	local wan dev carrier rel led mode up
+
+	wan=$(ubus call network.interface.wan status 2>/dev/null)
+	dev=$(echo "$wan" | jsonfilter -q -e '@.l3_device' || true)
+	[ -n "$dev" ] || dev=$(echo "$wan" | jsonfilter -q -e '@.device' || true)
+	[ -n "$dev" ] || dev=$(uci -q get network.wan.ifname)
+	phy=$(uci -q get network.wan.ifname)
+	phy=${phy%%.*}	# eth0.835 (VLAN) -> eth0: carrier of the physical port
+	carrier=$(cat "/sys/class/net/$phy/carrier" 2>/dev/null || echo 0)
+
+	. /etc/openwrt_release
+	led=$(cat /var/run/led_7600.state 2>/dev/null)
+	mode=$(uci -q get mh7601.main.mode || echo router)
+	read up _ < /proc/uptime
+
+	json_init
+	json_add_string mode "$mode"
+	json_add_string hostname "$(uci -q get system.@system[0].hostname)"
+	json_add_string firmware "$DISTRIB_RELEASE"
+	json_add_string kernel "$(uname -r)"
+	json_add_int uptime "${up%%.*}"
+	case "$led" in led_status_preview:*) led=preview ;; esac
+	json_add_string led "${led#led_status:}"
+
+	json_add_object wan
+	json_add_string proto "$(uci -q get network.wan.proto)"
+	json_add_string device "$dev"
+	json_add_boolean carrier "$carrier"
+	json_add_string mac "$(cat "/sys/class/net/$phy/address" 2>/dev/null)"	# current MAC of the WAN port (override or own)
+	json_add_boolean up "$(echo "$wan" | jsonfilter -q -e '@.up' | grep -q true && echo 1 || echo 0)"
+	json_add_string ipaddr "$(echo "$wan" | jsonfilter -q -e '@["ipv4-address"][0].address')"
+	json_add_string mask "$(echo "$wan" | jsonfilter -q -e '@["ipv4-address"][0].mask')"
+	json_add_string gateway "$(echo "$wan" | jsonfilter -q -e '@.route[@.target="0.0.0.0"].nexthop')"
+	json_add_string dns "$(echo "$wan" | jsonfilter -q -e '@["dns-server"][*]' | tr '\n' ' ')"
+	json_add_int uptime "$(echo "$wan" | jsonfilter -q -e '@.uptime' || echo 0)"
+	json_close_object
+
+	add_sys "$dev"
+
+	json_add_array radios
+	add_radio wl0 "2.4 GHz"
+	add_radio wl1 "5 GHz"
+	json_close_array
+
+	json_add_int hostapd "$(pidof hostapd | wc -w)"
+	json_dump
+}
+
+kb_of() { awk -v k="$1:" '$1==k {print $2}' /proc/meminfo; }
+
+add_sys() {
+	local dev="$1" l1 l5 l15 ntp t st str off
+	read l1 l5 l15 _ < /proc/loadavg
+	json_add_object sys
+	json_add_string load "$l1 $l5 $l15"
+	json_add_int cpus "$(grep -c ^processor /proc/cpuinfo)"
+	# CPU: jiffies "busy total" (the page computes the percentage from the difference of two polls)
+	set -- $(head -1 /proc/stat)
+	json_add_string cpu_busy "$(( $2 + $3 + $4 + $7 + $8 ))"
+	json_add_string cpu_total "$(( $2 + $3 + $4 + $5 + $6 + $7 + $8 ))"
+	# SoC temperature, milli-°C
+	[ -r /sys/class/thermal/thermal_zone0/temp ] && json_add_int temp "$(cat /sys/class/thermal/thermal_zone0/temp)"
+	json_add_int mem_total "$(kb_of MemTotal)"
+	json_add_int mem_avail "$(kb_of MemAvailable)"
+	set -- $(df -k /overlay | awk 'NR==2 {print $2, $3}')
+	json_add_int flash_total "${1:-0}"; json_add_int flash_used "${2:-0}"
+	set -- $(df -k /tmp | awk 'NR==2 {print $2, $3}')
+	json_add_int tmp_total "${1:-0}"; json_add_int tmp_used "${2:-0}"
+	json_add_int conn "$(cat /proc/sys/net/netfilter/nf_conntrack_count 2>/dev/null || echo 0)"
+	json_add_int conn_max "$(cat /proc/sys/net/netfilter/nf_conntrack_max 2>/dev/null || echo 0)"
+	if [ -n "$dev" ] && [ -d "/sys/class/net/$dev" ]; then
+		json_add_string wan_rx "$(cat /sys/class/net/$dev/statistics/rx_bytes)"
+		json_add_string wan_tx "$(cat /sys/class/net/$dev/statistics/tx_bytes)"
+	fi
+	json_add_int now "$(date +%s)"
+	# /var/run/mh7601-ntp: "synced|unsync <epoch> <stratum> <offset>" (/etc/hotplug.d/ntp/90-mh7601)
+	if [ -r /var/run/mh7601-ntp ] && read st t str off < /var/run/mh7601-ntp; then
+		json_add_string ntp "$st"; json_add_int ntp_time "$t"; json_add_string ntp_offset "$off"
+	else
+		json_add_string ntp "unknown"
+	fi
+	json_close_object
+}
+
+# --- clients ---
+# DHCP names and IPs: "mac ip name"
+# on a satellite (ap mode) the main router does DHCP: the agent puts its table into /tmp/mh7601-mesh-leases
+# + mesh routers (mesh_hosts on the main router; on a satellite they are already in the table from the main router): 4th field mh7601-main|mh7601-sat
+leases() { { cat /tmp/dhcp.leases /tmp/mh7601-mesh-leases 2>/dev/null; mesh_hosts; } | awk '{print tolower($2), $3, $4, $5}'; }
+
+lease_field() {	# $1 mac, $2 = 2 (ip) | 3 (name) | 4 (id: mh7601-main|mh7601-sat for mesh routers)
+	echo "$LEASES" | awk -v m="$1" -v f="$2" '$1==m {print $f; exit}'
+}
+
+mesh_role() {	# $1 mac: mesh router -> field mesh = main|sat
+	case "$(lease_field "$1" 4)" in mh7601-main) json_add_string mesh main ;; mh7601-sat) json_add_string mesh sat ;; esac
+}
+
+add_wifi_client() {
+	local ifc="$1" band="$2" mac="$3" info lmac ip name
+	lmac=$(echo "$mac" | tr A-F a-f)
+	info=$(wl -i "$ifc" sta_info "$mac" 2>/dev/null)
+	ip=$(lease_field "$lmac" 2); [ -n "$ip" ] || ip=$(echo "$NEIGH" | awk -v m="$lmac" '$3==m {print $1; exit}')
+	name=$(lease_field "$lmac" 3); [ "$name" = "*" ] && name=""
+	json_add_object
+	json_add_string mac "$lmac"
+	json_add_string ip "$ip"
+	json_add_string name "$name"
+	mesh_role "$lmac"
+	json_add_string link "$band"
+	case "$ifc" in *.*) json_add_boolean guest 1 ;; esac
+	json_add_string ifname "$ifc"
+	echo "$info" | awk '
+		/in network/            { printf "json_add_int connected %d\n", $3 }
+		/^[ \t]*idle /          { printf "json_add_int idle %d\n", $2 }
+		/tx total bytes:/       { printf "json_add_string tx_bytes %s\n", $4 }
+		/rx data bytes:/        { printf "json_add_string rx_bytes %s\n", $4 }
+		/rate of last tx pkt:/  { printf "json_add_int tx_rate %d\n", $6 }
+		/rate of last rx pkt:/  { printf "json_add_int rx_rate %d\n", $6 }
+		/tx data pkts retried:/ { printf "json_add_int tx_retries %d\n", $5 }
+		/average rssi of rx data frames:/ {
+			s=0; n=0; for (i=9; i<=NF; i++) if ($i+0 < 0) { s+=$i; n++ }
+			if (n) printf "json_add_int rssi %d\n", s/n }
+		/noise floor:/ {
+			s=0; n=0; for (i=5; i<=NF; i++) if ($i+0 < 0) { s+=$i; n++ }
+			if (n) printf "json_add_int noise %d\n", s/n }
+		/auth: /                { printf "json_add_string auth \"%s\"\n", $2 }
+	' > /tmp/mh7601-sta.$$
+	. /tmp/mh7601-sta.$$
+	rm -f /tmp/mh7601-sta.$$
+	json_close_object
+	SEEN="$SEEN $lmac"
+}
+
+method_clients() {
+	local ifc band mac ip lmac name
+	LEASES=$(leases)
+	# "ip x mac state" (ip neigh: "IP lladdr MAC ... STATE")
+	NEIGH=$(ip neigh show dev br-lan 2>/dev/null | awk '$2=="lladdr" {print $1, "x", tolower($3), $NF}')
+	SEEN=""
+	json_init
+	json_add_array clients
+	for ifc in wl0 wl1 wl0.1 wl1.1; do
+		[ -d /sys/class/net/$ifc ] || continue
+		case "$ifc" in wl0|wl0.1) band="2.4 GHz" ;; *) band="5 GHz" ;; esac	# guest = guest:1 (add_wifi_client)
+		for mac in $(wl -i $ifc assoclist 2>/dev/null | awk '{print $2}'); do
+			add_wifi_client "$ifc" "$band" "$mac"
+		done
+	done
+	# wired: present in the br-lan ARP table (REACHABLE/STALE/DELAY), but not among Wi-Fi
+	echo "$NEIGH" | while read ip _ lmac state; do
+		case "$state" in FAILED|INCOMPLETE) continue ;; esac
+		case " $SEEN " in *" $lmac "*) continue ;; esac
+		echo "$ip $lmac $state"
+	done > /tmp/mh7601-wired.$$
+	while read ip lmac state; do
+		name=$(lease_field "$lmac" 3); [ "$name" = "*" ] && name=""
+		json_add_object
+		json_add_string mac "$lmac"
+		json_add_string ip "$ip"
+		json_add_string name "$name"
+		mesh_role "$lmac"
+		json_add_string link "wired"	# before stage 10.1: "кабель" (the view accepts both)
+		json_add_string state "$state"
+		json_close_object
+	done < /tmp/mh7601-wired.$$
+	rm -f /tmp/mh7601-wired.$$
+	json_close_array
+	json_add_int now "$(date +%s)"
+	json_dump
+}
+
+method_logs() {
+	# list of saved logs (/usr/sbin/mh7601-log.sh); the page reads the content itself via file.read
+	local f n cur first last
+	cur=$(cut -d' ' -f2 /tmp/mh7601-log.boot 2>/dev/null)
+	json_init
+	json_add_int current "${cur:-0}"
+	json_add_int uptime "$(cut -d. -f1 /proc/uptime)"
+	json_add_int now "$(date +%s)"
+	json_add_string buffer /tmp/mh7601-log.buf
+	json_add_int interval "$(uci -q get mh7601.log.interval || echo 300)"
+	json_add_array boots
+	for f in $(ls -r /etc/mh7601/log/boot-*.log 2>/dev/null); do
+		n=${f##*/boot-}; n=${n%.log}; n=$(expr "$n" + 0)
+		json_add_object
+		json_add_int seq "$n"
+		json_add_string path "$f"
+		json_add_int size "$(wc -c < "$f")"
+		json_add_string first "$(head -n 1 "$f" | cut -c1-24)"
+		json_add_string last "$(tail -n 1 "$f" | cut -c1-24)"
+		json_close_object
+	done
+	json_close_array
+	json_dump
+}
+
+method_activity_clear() {
+	local f
+	for f in domains ips dnsmap; do [ -f /tmp/mh7601-act/$f.tsv ] && : > /tmp/mh7601-act/$f.tsv; done
+	logger -t mh7601-activity "activity data cleared from the panel"
+	json_init; json_add_boolean ok 1; json_dump
+}
+
+method_mode_status() {
+	local k v
+	json_init
+	/usr/sbin/mh7601-mode status | while IFS='=' read k v; do echo "$k $v"; done > /tmp/mh7601-mode.st
+	while read k v; do
+		case "$k" in remaining) json_add_int "$k" "$v" ;; *) json_add_string "$k" "$v" ;; esac
+	done < /tmp/mh7601-mode.st
+	rm -f /tmp/mh7601-mode.st
+	local lan; lan=$(uci -q get network.lan.ipaddr)
+	json_add_string ap_ipaddr "$(uci -q get mh7601.main.ap_ipaddr || echo "${lan%.*}.2")"
+	json_add_string router_ipaddr "$(uci -q get mh7601.main.mode | grep -q ap && echo "$(uci -q get mh7601.main.ap_gateway)" || uci -q get network.lan.ipaddr)"
+	json_dump
+}
+
+mode_arg() {
+	local in m
+	read -r in
+	m=$(echo "$in" | jsonfilter -q -e '@.mode')
+	case "$m" in ap|router) echo "$m" ;; *) echo "" ;; esac
+}
+
+method_mode_plan() {
+	local m out
+	m=$(mode_arg)
+	json_init
+	[ -n "$m" ] || { json_add_string error "mode: ap|router"; json_dump; return; }
+	out=$(/usr/sbin/mh7601-mode plan "$m" 2>&1 | grep -v "Entry not found")
+	json_add_string plan "$out"
+	json_dump
+}
+
+method_mode_apply() {
+	local m
+	m=$(mode_arg)
+	json_init
+	[ -n "$m" ] || { json_add_string error "mode: ap|router"; json_dump; return; }
+	[ -f /etc/mh7601/mode-pending ] && { json_add_string error "the previous mode change is not confirmed yet"; json_dump; return; }
+	# in the background with a pause: the reply must reach the browser before the network changes
+	start-stop-daemon -S -b -x /usr/sbin/mh7601-mode -- later apply "$m" 300	# (start-stop-daemon: see mh7601-lan)
+	json_add_boolean ok 1
+	json_add_int timeout 300
+	json_dump
+}
+
+method_mode_confirm() {
+	/usr/sbin/mh7601-mode confirm >/dev/null 2>&1
+	json_init; json_add_boolean ok 1; json_dump
+}
+
+method_mode_rollback() {
+	start-stop-daemon -S -b -x /usr/sbin/mh7601-mode -- later rollback panel
+	json_init; json_add_boolean ok 1; json_dump
+}
+
+# --- mesh (main router): satellites from /etc/mh7601/mesh (state) + /tmp/mh7601-mesh (last contact) ---
+mesh_val() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1; }
+
+method_mesh_list() {
+	local f id now
+	now=$(date +%s)
+	json_init
+	json_add_string lan "$(uci -q get network.lan.ipaddr)"
+	json_add_int now "$now"
+	json_add_boolean bh_experimental "$([ "$(uci -q get mh7601.backhaul.experimental)" = 1 ] && echo 1 || echo 0)"
+	json_add_string bh_role "$(case "$(nvram get multiap_mode 2>/dev/null)" in 3) echo main ;; 2) echo sat ;; *) echo off ;; esac)"
+	json_add_string bh_state "$(/usr/sbin/mh7601-backhaul bh-state 2>/dev/null)"
+	json_add_array nodes
+	for f in /etc/mh7601/mesh/*; do
+		[ -f "$f" ] || continue
+		id=${f##*/}
+		json_add_object
+		json_add_string mac "$(mesh_val $f mac)"
+		json_add_string state "$(mesh_val $f state)"
+		json_add_string serial "$(mesh_val $f serial)"
+		json_add_string host "$(mesh_val $f host)"
+		json_add_string name "$(mesh_val $f name)"
+		json_add_string ip "$(mesh_val $f ip)"
+		json_add_int seen "$(mesh_val /tmp/mh7601-mesh/$id seen || echo 0)"
+		json_add_string addr "$(mesh_val /tmp/mh7601-mesh/$id addr)"
+		json_add_string mode "$(mesh_val /tmp/mh7601-mesh/$id mode)"
+		json_add_int clients "$(mesh_val /tmp/mh7601-mesh/$id clients || echo 0)"
+		json_add_string ver "$(mesh_val /tmp/mh7601-mesh/$id ver)"
+		json_add_string bh "$(mesh_val /tmp/mh7601-mesh/$id bh)"
+		json_add_string bhrssi "$(mesh_val /tmp/mh7601-mesh/$id bhrssi)"
+		json_add_string backhaul "$(mesh_val $f backhaul)"
+		json_close_object
+	done
+	json_close_array
+	json_dump
+}
+
+# satellite reports (state + Wi-Fi clients) from /tmp/mh7601-mesh/*.json; the CGI has already checked the files are JSON
+method_mesh_status() {
+	local f sep=""
+	printf '{"now":%s,"nodes":[' "$(date +%s)"
+	for f in /tmp/mh7601-mesh/*.json; do
+		[ -f "$f" ] || continue
+		[ -f "/etc/mh7601/mesh/$(basename "$f" .json)" ] || continue	# only those not "forgotten"
+		printf '%s' "$sep"; cat "$f"; sep=","
+	done
+	printf ']}'
+}
+
+# satellite log on request: the main router calls the satellite's /cgi-bin/mh7601-mesh with its pairing token
+mesh_node() {	# from the JSON arguments: mac -> state file; sets NIP, NTOK
+	local in mac f
+	read -r in
+	mac=$(echo "$in" | jsonfilter -q -e '@.mac' | tr A-F a-f)
+	SEQ=$(echo "$in" | jsonfilter -q -e '@.seq')
+	echo "$mac" | grep -qE '^([0-9a-f]{2}:){5}[0-9a-f]{2}$' || return 1
+	f=/etc/mh7601/mesh/$(echo "$mac" | tr -d :)
+	[ -f "$f" ] || return 1
+	NID=$(basename $f); NIP=$(mesh_val $f ip); NTOK=$(mesh_val $f token)
+	[ -n "$NIP" ] && [ "$(mesh_val $f state)" = joined ]
+}
+
+method_mesh_log_list() {
+	local out
+	mesh_node || { echo '{ "error": "satellite not found or not working yet" }'; return; }
+	out=$(curl -sk --max-time 10 "https://$NIP/cgi-bin/mh7601-mesh?op=log_list&token=$NTOK")
+	if [ -n "$(echo "$out" | jsonfilter -q -e '@.current')" ]; then echo "$out"
+	else echo '{ "error": "satellite does not respond" }'; fi
+}
+
+method_mesh_log() {
+	local d=/tmp/mh7601-satlog f
+	mesh_node || { echo '{ "error": "satellite not found or not working yet" }'; return; }
+	echo "$SEQ" | grep -qE '^[0-9]{1,6}$' || { echo '{ "error": "seq" }'; return; }
+	mkdir -p $d
+	f=$d/$NID-$SEQ.txt
+	find $d -name '*.txt' -mmin +10 -delete 2>/dev/null	# do not keep old copies in RAM
+	curl -sk --max-time 30 -o $f "https://$NIP/cgi-bin/mh7601-mesh?op=log&seq=$SEQ&token=$NTOK" || { rm -f $f; echo '{ "error": "satellite does not respond" }'; return; }
+	json_init; json_add_string path "$f"; json_add_int size "$(wc -c < $f)"; json_dump
+}
+
+mesh_arg_mac() {
+	local in m
+	read -r in
+	m=$(echo "$in" | jsonfilter -q -e '@.mac' | tr A-F a-f)
+	echo "$m" | grep -qE '^([0-9a-f]{2}:){5}[0-9a-f]{2}$' && echo "$m"
+}
+
+method_mesh_approve() {
+	local mac f used n ip lan
+	mac=$(mesh_arg_mac); f=/etc/mh7601/mesh/$(echo "$mac" | tr -d :)
+	json_init
+	[ -n "$mac" ] && [ -f "$f" ] || { json_add_string error "unknown device"; json_dump; return; }
+	lan=$(uci -q get network.lan.ipaddr)
+	ip=$(mesh_val $f ip)
+	if [ -z "$ip" ]; then
+		used=$(cat /etc/mh7601/mesh/* 2>/dev/null | sed -n 's/^ip=//p')
+		for n in 2 3 4 5 6 7 8 9; do
+			ip=${lan%.*}.$n
+			[ "$ip" = "$lan" ] && continue
+			echo "$used" | grep -qx "$ip" && continue
+			break
+		done
+		echo "ip=$ip" >> $f
+		echo "name=MH7601-AP$n" >> $f
+	fi
+	sed -i 's/^state=.*/state=approved/' $f
+	logger -t mh7601-mesh "approved in the panel: $mac -> $ip"
+	json_add_boolean ok 1; json_add_string ip "$ip"; json_dump
+}
+
+method_mesh_forget() {
+	local mac f
+	mac=$(mesh_arg_mac); f=/etc/mh7601/mesh/$(echo "$mac" | tr -d :)
+	json_init
+	[ -n "$mac" ] && [ -f "$f" ] || { json_add_string error "unknown device"; json_dump; return; }
+	rm -f "$f" "/tmp/mh7601-mesh/${f##*/}" "/tmp/mh7601-mesh/${f##*/}.json"
+	logger -t mh7601-mesh "forgotten in the panel: $mac"
+	json_add_boolean ok 1; json_dump
+}
+
+# backhaul state of this router (key=value lines from mh7601-backhaul status)
+method_backhaul_status() {
+	local kv
+	json_init
+	for kv in $(/usr/sbin/mh7601-backhaul status 2>/dev/null); do
+		case "$kv" in *=*) json_add_string "${kv%%=*}" "${kv#*=}" ;; esac
+	done
+	json_dump
+}
+
+# satellite backhaul choice: {"mac","mode":"wifi"|"eth"}. wifi: the main router becomes the EasyMesh controller (if not yet;
+# Wi-Fi restart ~15 s, in the background after the reply), the satellite switches by itself on the next hello.
+method_mesh_backhaul() {
+	local in mac mode f
+	read -r in
+	mac=$(echo "$in" | jsonfilter -q -e '@.mac' | tr A-F a-f)
+	mode=$(echo "$in" | jsonfilter -q -e '@.mode')
+	f=/etc/mh7601/mesh/$(echo "$mac" | tr -d :)
+	json_init
+	[ "$(uci -q get mh7601.backhaul.experimental)" = 1 ] || [ "$(echo "$in" | jsonfilter -q -e '@.mode')" = eth ] || { json_add_string error "Wi-Fi backhaul is disabled (experimental feature)"; json_dump; return; }
+	echo "$mac" | grep -qE '^([0-9a-f]{2}:){5}[0-9a-f]{2}$' && [ -f "$f" ] || { json_add_string error "unknown device"; json_dump; return; }
+	[ "$(mesh_val $f state)" = joined ] || { json_add_string error "satellite is not working yet"; json_dump; return; }
+	case "$mode" in wifi|eth) ;; *) json_add_string error "mode: wifi or eth"; json_dump; return ;; esac
+	# apply main refuses this in the background (EasyMesh takes wl1.1 for the backhaul): say it here (off from the factory)
+	[ "$mode" = wifi ] && [ "$(nvram get multiap_mode 2>/dev/null)" != 3 ] && [ "$(uci -q get wireless.guest2.disabled)" != 1 ] && {
+		json_add_string error "the 5 GHz guest network (wireless.guest2) is enabled: disable it first"; json_dump; return; }
+	if grep -q '^backhaul=' "$f"; then sed -i "s/^backhaul=.*/backhaul=$mode/" "$f"; else echo "backhaul=$mode" >> "$f"; fi
+	logger -t mh7601-mesh "backhaul $mac: $mode selected in the panel"
+	json_add_boolean ok 1
+	if [ "$mode" = wifi ] && [ "$(nvram get multiap_mode 2>/dev/null)" != 3 ]; then
+		json_add_boolean main_restart 1
+		# separate process (outlives rpcd); BusyBox start-stop-daemon only with a pid file
+		mkdir -p /var/run
+		start-stop-daemon -S -b -m -p /var/run/mh7601-bh-apply.pid -x /bin/sh -- -c 'sleep 3; exec /usr/sbin/mh7601-backhaul apply main' >/dev/null 2>&1
+	fi
+	json_dump
+}
+
+method_zones() {
+	# time zones that have a tzfile (glibc reads only /etc/localtime, analysis.md §8)
+	local f
+	json_init
+	json_add_array zones
+	[ -f /usr/share/zoneinfo/UTC ] && json_add_string "" UTC
+	for f in /usr/share/zoneinfo/*/*; do
+		[ -f "$f" ] && json_add_string "" "${f#/usr/share/zoneinfo/}"
+	done
+	json_close_array
+	json_dump
+}
+
+method_led_preview() {
+	# arguments: {"color": "...", "mode": "..."}; checked by led-status.sh itself (palette names only)
+	local in color mode out rc
+	read -r in
+	color=$(echo "$in" | jsonfilter -q -e '@.color')
+	mode=$(echo "$in" | jsonfilter -q -e '@.mode')
+	out=$(/usr/sbin/led-status.sh preview "$color" "$mode" 5 2>&1); rc=$?
+	json_init
+	json_add_boolean ok "$([ $rc = 0 ] && echo 1 || echo 0)"
+	[ $rc = 0 ] || json_add_string error "$out"
+	json_dump
+}
+
+method_set_lang() {
+	# arguments: {"lang": "en"|"uk"}; LuCI panel language for all browsers (luci.main.lang), translation: /usr/lib/lua/luci/i18n/*.uk.lmo
+	local in lang
+	read -r in
+	lang=$(echo "$in" | jsonfilter -q -e '@.lang')
+	json_init
+	case "$lang" in en|uk) ;; *) json_add_string error "lang: en|uk"; json_dump; return ;; esac
+	uci -q set luci.languages=internal
+	uci -q set luci.languages.en='English'
+	uci -q set luci.languages.uk='Українська'
+	uci -q set luci.main.lang="$lang"
+	uci -q commit luci
+	logger -t mh7601-panel "panel language: $lang"
+	json_add_boolean ok 1
+	json_dump
+}
+
+method_client_block() {
+	# arguments: {"mac": "aa:bb:…", "block": true|false}; firewall rule mhblk_<mac> (lan -> wan REJECT by MAC; access
+	# to the router itself stays). Applied at once (no rollback: you cannot cut yourself off this way), the device's open connections
+	# are reset (conntrack by its IP + Broadcom fcctl acceleration cache), otherwise they would live on
+	local in mac blk sid ip
+	read -r in
+	mac=$(echo "$in" | jsonfilter -q -e '@.mac' | tr A-F a-f)
+	blk=$(echo "$in" | jsonfilter -q -e '@.block')
+	json_init
+	echo "$mac" | grep -qE '^([0-9a-f]{2}:){5}[0-9a-f]{2}$' || { json_add_string error "mac"; json_dump; return; }
+	case "$blk" in true|1) blk=1 ;; false|0) blk=0 ;; *) json_add_string error "block: true|false"; json_dump; return ;; esac
+	sid=mhblk_$(echo "$mac" | tr -d :)
+	if [ $blk = 1 ]; then
+		uci -q batch <<-EOF
+			set firewall.$sid=rule
+			set firewall.$sid.name='mh7601-block'
+			set firewall.$sid.src='lan'
+			set firewall.$sid.src_mac='$mac'
+			set firewall.$sid.dest='wan'
+			set firewall.$sid.proto='all'
+			set firewall.$sid.target='REJECT'
+		EOF
+	else
+		uci -q delete firewall.$sid
+	fi
+	uci -q commit firewall
+	/etc/init.d/firewall reload >/dev/null 2>&1
+	if [ $blk = 1 ]; then
+		for ip in $( { ip neigh show | awk -v m="$mac" 'tolower($5) == m {print $1}'; awk -v m="$mac" 'tolower($2) == m {print $3}' /tmp/dhcp.leases; } 2>/dev/null | sort -u); do
+			conntrack -D -s "$ip" >/dev/null 2>&1
+			conntrack -D -d "$ip" >/dev/null 2>&1
+		done
+		fcctl flush >/dev/null 2>&1
+	fi
+	logger -t mh7601-panel "internet $([ $blk = 1 ] && echo blocked || echo unblocked) for $mac"
+	json_add_boolean ok 1
+	json_dump
+}
+
+# LAN address with auto-rollback (/usr/sbin/mh7601-lan)
+method_lan_status() {
+	local k v
+	json_init
+	/usr/sbin/mh7601-lan status | while IFS='=' read k v; do echo "$k $v"; done > /tmp/mh7601-lan.st
+	while read k v; do
+		case "$k" in lan|pending) json_add_string "$k" "$v" ;; sats|remaining) json_add_int "$k" "$v" ;; esac
+	done < /tmp/mh7601-lan.st
+	rm -f /tmp/mh7601-lan.st
+	json_dump
+}
+
+method_lan_apply() {
+	local in ip out
+	read -r in
+	ip=$(echo "$in" | jsonfilter -q -e '@.ip')
+	json_init
+	echo "$ip" | grep -qE '^[0-9.]{7,15}$' || { json_add_string error "ip"; json_dump; return; }
+	if out=$(/usr/sbin/mh7601-lan apply "$ip" 300 2>&1); then
+		json_add_boolean ok 1; json_add_int timeout 300
+	else
+		json_add_string error "$(echo "$out" | tail -1)"
+	fi
+	json_dump
+}
+
+method_lan_cmd() {	# $1 confirm|rollback
+	json_init
+	if [ "$1" = rollback ]; then
+		# the rollback changes the address: the reply must go out first, so in the background after 2 s (like mode_rollback)
+		if [ -f /etc/mh7601/lan-pending ]; then
+			start-stop-daemon -S -b -x /usr/sbin/mh7601-lan -- rollback-later
+			json_add_boolean ok 1
+		else
+			json_add_string error "no unconfirmed LAN change"
+		fi
+	else
+		/usr/sbin/mh7601-lan "$1" >/dev/null 2>&1 && json_add_boolean ok 1 || json_add_string error "$1 failed"
+	fi
+	json_dump
+}
+
+method_set_ui() {
+	# arguments: {"theme": "auto|light|dark"} (panel appearance, mh7601.ui.theme, read by themes/mh7601/header.htm)
+	# or {"advanced": true|false}; standard LuCI menus (Status, System, Network…): menu.d/zz-mh7601-ui.json
+	# hides them while mh7601.ui.advanced != 1. LuCI caches the menu state: the cache is reset here, in the browser ui.menu.flushCache()
+	# or {"backhaul": true|false}: Wi-Fi backhaul (experimental, mh7601.backhaul.experimental). Off: refused while a
+	# satellite has Wi-Fi chosen; if this router is the EasyMesh controller, the before-EasyMesh snapshot is restored in the
+	# background (mh7601-backhaul restore: ~5-7 min without Wi-Fi/internet, reboots)
+	local in adv th bh
+	read -r in
+	adv=$(echo "$in" | jsonfilter -q -e '@.advanced')
+	th=$(echo "$in" | jsonfilter -q -e '@.theme')
+	bh=$(echo "$in" | jsonfilter -q -e '@.backhaul')
+	json_init
+	if [ -n "$bh" ]; then
+		case "$bh" in
+		true|1)
+			[ "$(uci -q get mh7601.main.mode)" = ap ] && { json_add_string error "only on the main router"; json_dump; return; }
+			uci -q set mh7601.backhaul=backhaul
+			uci -q set mh7601.backhaul.experimental=1
+			uci -q commit mh7601
+			logger -t mh7601-panel "Wi-Fi backhaul (experimental): enabled" ;;
+		false|0)
+			grep -qs '^backhaul=wifi' /etc/mh7601/mesh/* && {
+				json_add_string error "first return all satellites to cable backhaul (Mesh page)"; json_dump; return; }
+			if [ "$(nvram get multiap_mode 2>/dev/null)" = 3 ]; then
+				[ -s /etc/mh7601/bh-backup/nvram.txt ] || {
+					json_add_string error "no snapshot for restore: run mh7601-backhaul restore manual over SSH"; json_dump; return; }
+				[ -d /tmp/mh7601-bh-restore.lock ] && { json_add_string error "restore is already running"; json_dump; return; }
+				mkdir -p /var/run
+				start-stop-daemon -S -b -m -p /var/run/mh7601-bh-restore-ui.pid -x /bin/sh -- \
+					-c 'sleep 3; exec /usr/sbin/mh7601-backhaul restore manual' >/dev/null 2>&1 || {
+					json_add_string error "could not start the restore"; json_dump; return; }
+				json_add_boolean restore 1
+			fi
+			uci -q set mh7601.backhaul=backhaul
+			uci -q set mh7601.backhaul.experimental=0
+			uci -q commit mh7601
+			logger -t mh7601-panel "Wi-Fi backhaul (experimental): disabled$([ "$(nvram get multiap_mode 2>/dev/null)" = 3 ] && echo ', restoring Wi-Fi without EasyMesh')" ;;
+		*) json_add_string error "backhaul: true|false"; json_dump; return ;;
+		esac
+		json_add_boolean ok 1; json_dump; return
+	fi
+	if [ -n "$th" ]; then
+		case "$th" in auto|light|dark) ;; *) json_add_string error "theme: auto|light|dark"; json_dump; return ;; esac
+		uci -q set mh7601.ui=ui
+		uci -q set mh7601.ui.theme="$th"
+		uci -q commit mh7601
+		logger -t mh7601-panel "panel theme: $th"
+		json_add_boolean ok 1; json_dump; return
+	fi
+	case "$adv" in true|1) adv=1 ;; false|0) adv=0 ;; *) json_add_string error "advanced: true|false"; json_dump; return ;; esac
+	uci -q set mh7601.ui=ui
+	uci -q set mh7601.ui.advanced="$adv"
+	uci -q commit mh7601
+	rm -f /tmp/luci-indexcache*
+	logger -t mh7601-panel "standard LuCI menus: $([ $adv = 1 ] && echo shown || echo hidden)"
+	json_add_boolean ok 1
+	json_dump
+}
+
+case "$1" in
+	list)
+		echo '{ "status": {}, "clients": {}, "logs": {}, "activity_clear": {}, "mode_status": {}, "mode_plan": { "mode": "str" }, "mode_apply": { "mode": "str" }, "mode_confirm": {}, "mode_rollback": {}, "mesh_list": {}, "mesh_status": {}, "mesh_log_list": { "mac": "str" }, "mesh_log": { "mac": "str", "seq": 0 }, "mesh_approve": { "mac": "str" }, "mesh_forget": { "mac": "str" }, "zones": {}, "led_preview": { "color": "str", "mode": "str" }, "backhaul_status": {}, "mesh_backhaul": { "mac": "str", "mode": "str" }, "set_lang": { "lang": "str" }, "set_ui": { "advanced": true, "theme": "str", "backhaul": true }, "client_block": { "mac": "str", "block": true }, "lan_status": {}, "lan_apply": { "ip": "str" }, "lan_confirm": {}, "lan_rollback": {} }'
+		;;
+	call)
+		case "$2" in
+			status) method_status ;;
+			clients) method_clients ;;
+			logs) method_logs ;;
+			activity_clear) method_activity_clear ;;
+			mode_status) method_mode_status ;;
+			mode_plan) method_mode_plan ;;
+			mode_apply) method_mode_apply ;;
+			mode_confirm) method_mode_confirm ;;
+			mode_rollback) method_mode_rollback ;;
+			mesh_list) method_mesh_list ;;
+			mesh_status) method_mesh_status ;;
+			mesh_log_list) method_mesh_log_list ;;
+			mesh_log) method_mesh_log ;;
+			mesh_approve) method_mesh_approve ;;
+			mesh_forget) method_mesh_forget ;;
+			zones) method_zones ;;
+			led_preview) method_led_preview ;;
+			backhaul_status) method_backhaul_status ;;
+			mesh_backhaul) method_mesh_backhaul ;;
+			set_lang) method_set_lang ;;
+			set_ui) method_set_ui ;;
+			client_block) method_client_block ;;
+			lan_status) method_lan_status ;;
+			lan_apply) method_lan_apply ;;
+			lan_confirm) method_lan_cmd confirm ;;
+			lan_rollback) method_lan_cmd rollback ;;
+			*) echo '{ "error": "unknown method" }' ;;
+		esac
+		;;
+esac

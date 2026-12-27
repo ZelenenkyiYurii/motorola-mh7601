@@ -1,0 +1,14 @@
+#!/bin/sh
+# MH7601 (stage 5B): NTP state for the panel + a log mark when the time is corrected.
+# BusyBox ntpd: ACTION=step|stratum|unsync|periodic, env: offset, stratum, poll_interval.
+S=/var/run/mh7601-ntp
+case "$ACTION" in
+	step)
+		logger -t mh7601-time "NTP: time corrected by ${offset:-?} s (stratum ${stratum:-?})"
+		echo "synced $(date +%s) ${stratum:-0} ${offset:-0}" > $S ;;
+	stratum|periodic)
+		[ "${stratum:-16}" -lt 16 ] 2>/dev/null && echo "synced $(date +%s) $stratum ${offset:-0}" > $S ;;
+	unsync)
+		echo "unsync $(date +%s) 16 0" > $S ;;
+esac
+exit 0

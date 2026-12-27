@@ -1,0 +1,15 @@
+#!/bin/sh /etc/rc.common
+# MH7601 (stage 6): if a mode change (mh7601-mode apply) was not confirmed before a reboot,
+# restore the previous configs BEFORE the network starts (network = S20). The same for mh7601-lan apply.
+
+START=11
+
+boot() {
+	/usr/sbin/mh7601-mode boot
+	# the same for a LAN address change (mh7601-lan apply, stage 10.2c.4)
+	[ -x /usr/sbin/mh7601-lan ] && /usr/sbin/mh7601-lan boot
+}
+
+start() {
+	return 0
+}

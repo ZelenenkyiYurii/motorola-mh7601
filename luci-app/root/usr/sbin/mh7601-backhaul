@@ -1,0 +1,851 @@
+#!/bin/sh
+# mh7601-backhaul: wireless mesh backhaul via Broadcom EasyMesh (WBD + IEEE 1905), stage 7, variant A.
+# Same scheme as Minim (analysis.md §10), but the credentials are passed by our mesh agent instead of the cloud:
+#   main router = multiap_mode 3 (controller + agent), profiles fh (user Wi-Fi) and bh (5 GHz backhaul);
+#   satellite  = multiap_mode 2 (agent): wl1 = backhaul station (bSTA, map 4, 4-address), 5 GHz Wi-Fi for clients = wl1.1
+#              (UCI section guest2), the WAN port (eth0) leaves the bridge: the cable can be unplugged, there will be no loop.
+# Broadcom Wi-Fi state lives in nvram AND in /data/psi_wifi (MDM), so a restore = nvram + UCI + PSI + reboot (backhaul.md).
+#
+#   mh7601-backhaul status              state (key=value, no secrets)
+#   mh7601-backhaul report              diagnostics (state, radios, bridge, log; no secrets)
+#   mh7601-backhaul check               Wi-Fi = expected after the switch (/etc/mh7601/bh-expect); 0 = yes
+#   mh7601-backhaul diff [dir]          differences from a snapshot (default bh-backup): nvram key names, UCI, PSI; 0 = none
+#   mh7601-backhaul backup [force]      "before" snapshot: nvram, PSI, UCI (if one exists and matches the current state, keep it)
+#   mh7601-backhaul snapshot <name>     snapshot for analysis (nvram, PSI, UCI, hostapd, report, diff, wb_cli, logread)
+#                                       in /etc/mh7601/bh-snap/<name>-<date>/ (the last 5 are kept)
+#   mh7601-backhaul plan main|sat       dry run: which nvram keys and UCI will change (secrets hidden)
+#   mh7601-backhaul apply main          main router: wl1.1 = hidden backhaul network (guest2), then EasyMesh
+#                                       controller (Wi-Fi ~2 × 20 s) + watchdog (3 min)                [experimental]
+#   mh7601-backhaul apply sat [s]       satellite -> Wi-Fi backhaul: still on cable wl1.1 = home 5 GHz and wl1.2 = hidden
+#                                       backhaul network (UCI bhsat), then the rest and a reboot; without confirmation s seconds
+#                                       after boot (default 420): restore
+#   mh7601-backhaul confirm             satellite: confirm when the main router is reachable, wbd_slave runs and check
+#                                       passes continuously for 120 s (the agent calls it every 10 s); 12 failures in a row: restore
+#   mh7601-backhaul heal                satellite: put back into UCI the hidden/disabled flags written by the EasyMesh stack
+#                                       (only when the radio = expected; no reload_config; E19). The agent: every 30 s
+#   mh7601-backhaul restore [reason] [nosnap]   full restore of the bh-backup snapshot: snapshot, nvram (all keys),
+#                                       UCI, PSI, reboot. revert = restore.
+#   mh7601-backhaul lab V1..V5 [keep] [prebh] [key=value ...]   lab (manually over SSH only, from a clean state):
+#                                       the variant's controller profile, 120 s of observation, snapshot, summary in
+#                                       /etc/mh7601/bh-lab.log, restore (reboot). keep: no restore; prebh: first
+#                                       wl1.1 (UCI guest2) = hidden backhaul network the standard way. Runs in the background.
+#   mh7601-backhaul guard [delay]       (background) main router: Wi-Fi check after apply main / boot -> bh-main-ok or restore
+#   mh7601-backhaul tick                (main router's agent) continuous check: 3 failures in a row -> restore
+#   mh7601-backhaul watch | boot        satellite watchdog / start the watchdogs at boot (init S12)
+#   mh7601-backhaul bh | bh-ssid        short form for the agent: "eth" | "wifi <rssi>" | "none"; backhaul SSID
+#
+# apply main is allowed only with uci mh7601.backhaul.experimental=1; apply sat is run by the satellite's agent when the main router
+# (with experimental=1 and healthy, bh-main-ok) asks for backhaul=wifi. Secrets (PSK) are neither printed nor logged.
+
+ST=/etc/mh7601
+BK=$ST/bh-backup		# "before" snapshot (nvram.txt, psi_wifi, configs): the source for restore
+SNAP=$ST/bh-snap		# snapshots for analysis
+SNAPKEEP=5
+PENDING=$ST/bh-pending		# satellite: "<seconds since boot>": the switch is not confirmed yet
+PSKF=$ST/bh-psk			# main router: backhaul password (generated once)
+EXPECT=$ST/bh-expect		# expected Wi-Fi after the switch (for check), TAB-separated lines
+MAINOK=$ST/bh-main-ok		# main router: the watchdog verified EasyMesh, the backhaul can be offered to satellites
+LABLOG=$ST/bh-lab.log
+LABMARK=/tmp/mh7601-bh-lab	# lab running: the agent does not sync Wi-Fi and does not touch the backhaul
+RCHECK=$ST/bh-restore-check	# after restore: check the diff after boot (content = attempt number); the agent waits too
+DIRTY=$ST/bh-restore-dirty	# restore did not give a clean state: the agent does not sync Wi-Fi (reload_config would lock in a dirty UCI, E19b)
+FAILF=$ST/bh-failed		# satellite: Wi-Fi backhaul failed and rolled back by itself: do not retry until the main router resets the choice
+OKFROM=/tmp/mh7601-bh-okfrom	# satellite: uptime since which check passes continuously (for confirm)
+CONFIRM_STABLE=120
+RUN=/var/run/mh7601-bh
+LOGT=mh7601-backhaul
+CONFS="wireless network mh7601"
+TAB=$(printf '\t')
+
+log() { logger -t $LOGT "$*"; echo "$*"; }
+die() { logger -t $LOGT "error: $*"; echo "$*" >&2; exit 1; }
+nv() { nvram get "$1" 2>/dev/null; }
+up() { cut -d. -f1 /proc/uptime; }
+khash() { printf %s "$1" | sha256sum | cut -c1-16; }
+
+basemac() { tr -d '\n' < /proc/environment/ethaddr 2>/dev/null | tr A-F a-f; }
+bh_ssid() { echo "MH7601-BH-$(basemac | awk -F: '{print $5 $6}')"; }
+bh_psk() {
+	[ -n "$LABPSK" ] && { echo "$LABPSK"; return; }
+	[ "$PLAN" = 1 ] && ! grep -qE '^[A-Za-z0-9]{20,23}$' $PSKF 2>/dev/null && { echo "(will-be-generated)"; return; }	# E21
+	# 20 characters: the firmware's Wi-Fi agent (MDM -> UCI) truncates keys in UCI to 23 characters, and the next UCI -> nvram
+	# (boot, reload_config) gives the radio a truncated key (E18, test #2 phase B 03.12: satellite bSTA with 23 of 24 characters)
+	if ! grep -qE '^[A-Za-z0-9]{20,23}$' $PSKF 2>/dev/null; then
+		mkdir -p $ST
+		tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20 > $PSKF
+		chmod 600 $PSKF
+	fi
+	cat $PSKF
+}
+
+# background action that survives an SSH drop and the parent process. BusyBox start-stop-daemon with "-x /bin/sh" and no pid file
+# considers any busybox process "already running" and starts nothing (verified 01.12.2026), so only with -m -p.
+bg() {	# $1 name (pid file), $2 sh command
+	local p=$RUN-$1.pid
+	mkdir -p /var/run
+	[ -f $p ] && ! kill -0 "$(cat $p)" 2>/dev/null && rm -f $p
+	start-stop-daemon -S -b -m -p $p -x /bin/sh -- -c "$2"
+}
+
+# UCI encryption (openwrt) -> akm Broadcom
+akm_of() {
+	case "$1" in
+		sae) echo sae ;;
+		sae-mixed) echo "psk2 sae" ;;
+		psk2*|psk-mixed*) echo psk2 ;;
+		*) echo "" ;;
+	esac
+}
+
+role() {
+	case "$(nv multiap_mode)" in
+		3) echo main ;;
+		2) echo sat ;;
+		0|'') echo off ;;
+		*) echo "other-$(nv multiap_mode)" ;;
+	esac
+}
+
+# --- radios ---
+wl_ssid() { wl -i "$1" ssid 2>/dev/null | sed -n 's/^Current SSID: "\(.*\)"$/\1/p'; }
+# value from the hostapd config for an interface (interface= / bss= sections in /tmp/*hapd*.conf)
+hapd_get() {
+	cat /tmp/*hapd*.conf 2>/dev/null | awk -F= -v i="$1" -v k="$2" \
+		'$1 == "interface" || $1 == "bss" { s = ($2 == i) } s && $1 == k { print substr($0, length(k) + 2); exit }'
+}
+is_closed() {	# 1 = SSID hidden (driver or hostapd)
+	[ "$(wl -i "$1" closednet 2>/dev/null)" = 1 ] && { echo 1; return; }
+	case "$(hapd_get "$1" ignore_broadcast_ssid)" in ''|0) echo 0 ;; *) echo 1 ;; esac
+}
+pw_hash() { local p; p=$(hapd_get "$1" wpa_passphrase); [ -n "$p" ] && khash "$p"; }
+
+# current backhaul of this router: wifi (bSTA associated), eth (cable in the bridge), none
+cur_bh() {
+	# STA by nvram, not by "wl ap": with VIFs (wl1.1, wl1.2) on the radio "wl -i wl1 ap" = 1 even in STA mode (E20)
+	if [ "$(role)" = sat ] && [ "$(nv wl1_mode)" = sta ] && [ -n "$(wl -i wl1 bssid 2>/dev/null | grep -v '00:00:00:00:00:00')" ]; then
+		echo wifi; return; fi
+	if [ "$(uci -q get mh7601.main.mode)" = ap ]; then
+		case " $(uci -q get network.lan.ifname) " in *" eth0 "*) [ "$(cat /sys/class/net/eth0/carrier 2>/dev/null)" = 1 ] && { echo eth; return; } ;; esac
+	fi
+	echo none
+}
+
+bh_state() {	# main router: off | starting (the watchdog is still checking) | ok
+	[ "$(role)" = main ] || { echo off; return; }
+	[ -f $MAINOK ] && echo ok || echo starting
+}
+
+cmd_status() {
+	local r ap b
+	r=$(role)
+	echo "role=$r"
+	echo "multiap_mode=$(nv multiap_mode)"
+	echo "map_onboarded=$(nv map_onboarded)"
+	echo "experimental=$(uci -q get mh7601.backhaul.experimental || echo 0)"
+	echo "variant=$(uci -q get mh7601.backhaul.variant || echo V2)"
+	echo "backhaul=$(cur_bh)"
+	echo "bh_state=$(bh_state)"
+	echo "wl1_mode=$(nv wl1_mode) wl1_map=$(nv wl1_map) wl1_dwds=$(nv wl1_dwds) wl0_map=$(nv wl0_map) wl1.1_map=$(nv wl1.1_map)"
+	echo "wbd_master=$(pidof wbd_master >/dev/null && echo 1 || echo 0) wbd_slave=$(pidof wbd_slave >/dev/null && echo 1 || echo 0)"
+	echo "eth0_carrier=$(cat /sys/class/net/eth0/carrier 2>/dev/null) lan_ifname=$(uci -q get network.lan.ifname | tr ' ' ,)"
+	if [ "$r" = sat ]; then
+		ap=$(wl -i wl1 ap 2>/dev/null)
+		b=$(wl -i wl1 bssid 2>/dev/null)
+		echo "bsta_ap=$ap bsta_bssid=$b"
+		[ "$(nv wl1_mode)" = sta ] && [ -n "$(echo "$b" | grep -v '00:00:00:00:00:00')" ] && echo "bsta_rssi=$(wl -i wl1 rssi 2>/dev/null) bsta_rate=$(wl -i wl1 rate 2>/dev/null | cut -d' ' -f1) bsta_chanspec=$(wl -i wl1 chanspec 2>/dev/null | cut -d' ' -f1)"
+	fi
+	[ "$r" = main ] && echo "bh_ssid=$(nv bh_ssid) fh_ssid=$(nv fh_ssid)"
+	[ -f $PENDING ] && echo "pending=1 deadline=$(cat $PENDING) uptime=$(up)"
+	[ -f $LABMARK ] && echo "lab=1"
+	[ -f $RCHECK ] && echo "restore_check=$(cat $RCHECK)"
+	[ -f $FAILF ] && echo "bh_failed=$(tr ' ' _ < $FAILF)"
+	[ -f $DIRTY ] && echo "restore_dirty=$(tr ' ' _ < $DIRTY)"
+	[ -s $BK/nvram.txt ] && echo "backup=$(cat $BK/date 2>/dev/null | tr ' ' _)"
+	return 0
+}
+
+# --- snapshots ---
+
+cmd_backup() {
+	if [ -s $BK/nvram.txt ] && [ "$1" != force ]; then
+		echo "snapshot already exists ($BK, $(cat $BK/date 2>/dev/null)); 'backup force' to overwrite"; return 0
+	fi
+	rm -rf $BK; mkdir -p $BK; chmod 700 $BK
+	nvram show 2>/dev/null > $BK/nvram.txt
+	[ -f /data/psi_wifi ] && cp -p /data/psi_wifi $BK/psi_wifi
+	for f in $CONFS; do cp -p /etc/config/$f $BK/$f; done
+	date '+%Y-%m-%d %H:%M:%S' > $BK/date
+	chmod 600 $BK/*
+	rm -f $DIRTY
+	sync
+	log "snapshot before backhaul changes: $BK ($(wc -l < $BK/nvram.txt) nvram lines)"
+}
+
+# nvram difference: "new k" (not in the snapshot), "gone k", "chg k": names only (values may be secrets)
+nv_names_diff() {	# $1 snapshot, $2 current
+	awk -F= 'NR == FNR { if (index($0, "=") > 1) b[$1] = substr($0, length($1) + 2); next }
+		index($0, "=") > 1 { n[$1] = substr($0, length($1) + 2) }
+		END { for (k in n) if (!(k in b)) print "new " k
+		      for (k in b) if (!(k in n)) print "gone " k; else if (n[k] != b[k]) print "chg " k }' "$1" "$2" | sort -k2
+}
+
+# "uci show" lines with +/-: hide the values of secret options
+mask() { sed -E "s/^([-+][^=]*\.(key|password|username|[a-z0-9_]*psk[a-z0-9_]*)=).*/\1'***'/"; }
+
+uci_set_diff() {	# $1 snapshot dir, $2 config: lines missing from the current one (-) and new ones (+)
+	uci -q -c "$1" show "$2" > /tmp/mh7601-bh-u.old; uci -q show "$2" > /tmp/mh7601-bh-u.new
+	awk 'NR == FNR { a[$0]++; next } { if (a[$0] > 0) a[$0]--; else print "+" $0 }
+		END { for (l in a) if (a[l] > 0) print "-" l }' /tmp/mh7601-bh-u.old /tmp/mh7601-bh-u.new | sort -k1.2
+	rm -f /tmp/mh7601-bh-u.old /tmp/mh7601-bh-u.new
+}
+
+cmd_diff() {	# 0 = current state = snapshot
+	local d="${1:-$BK}" t=/tmp/mh7601-bh-diff n f r=0
+	[ -s "$d/nvram.txt" ] || die "no snapshot $d"
+	nvram show 2>/dev/null > $t.nv
+	nv_names_diff "$d/nvram.txt" $t.nv > $t.names
+	n=$(grep -c . $t.names)
+	echo "nvram: $n keys differ from $d"
+	[ "$n" -gt 0 ] && { r=1; awk '{ printf "%s%s:%s", (NR % 6 == 1 ? (NR > 1 ? "\n  " : "  ") : " "), $1, $2 } END { print "" }' $t.names; }
+	for f in $CONFS; do
+		[ -f "$d/$f" ] || continue
+		if cmp -s "$d/$f" /etc/config/$f; then echo "uci $f: ="; else
+			r=1; echo "uci $f: differs"
+			uci_set_diff "$d" $f | mask | sed 's/^/  /'
+		fi
+	done
+	if [ -f "$d/psi_wifi" ]; then
+		if cmp -s "$d/psi_wifi" /data/psi_wifi; then echo "psi_wifi: ="; else echo "psi_wifi: differs"; r=1; fi
+	fi
+	rm -f $t.nv $t.names
+	return $r
+}
+
+run_lim() {	# command, at most 4 s (BusyBox has no timeout)
+	local p i=0
+	"$@" & p=$!
+	while kill -0 $p 2>/dev/null && [ $i -lt 4 ]; do sleep 1; i=$((i + 1)); done
+	kill $p 2>/dev/null; wait $p 2>/dev/null
+}
+
+cmd_snapshot() {
+	local name d c
+	name=$(echo "${1:-manual}" | tr -cd 'A-Za-z0-9_-' | cut -c1-32)
+	d=$SNAP/${name:-manual}-$(date +%Y%m%d-%H%M%S)
+	mkdir -p $SNAP; chmod 700 $SNAP; mkdir -p "$d"; chmod 700 "$d"
+	nvram show 2>/dev/null > "$d/nvram.txt"
+	cp -p /data/psi_wifi /data/psibackup_wifi "$d/" 2>/dev/null
+	for c in $CONFS; do cp -p /etc/config/$c "$d/"; done
+	for c in /tmp/*hapd*.conf /tmp/*wpa_supp*.conf; do [ -f "$c" ] && cp "$c" "$d/"; done
+	cmd_report > "$d/report.txt" 2>&1
+	[ -s $BK/nvram.txt ] && cmd_diff > "$d/diff.txt" 2>&1
+	[ -s $EXPECT ] && cmd_check > "$d/check.txt" 2>&1
+	if pidof wbd_master wbd_slave >/dev/null; then
+		for c in "-m version" "-m info" "-m slavelist" "-m logs" "-s info" "-s slavelist"; do
+			echo "### wb_cli $c"; run_lim wb_cli $c 2>&1
+		done > "$d/wb_cli.txt"
+	fi
+	logread > "$d/logread.txt" 2>/dev/null
+	chmod 600 "$d"/*
+	ls -1dt $SNAP/*/ 2>/dev/null | tail -n +$((SNAPKEEP + 1)) | while read -r c; do rm -rf "$c"; done
+	sync
+	logger -t $LOGT "snapshot $d"
+	echo "$d"
+}
+
+# --- expected state and check ---
+# lines (TAB): "wl <if> <ssid> <password hash|-> <hidden 0|1>", "uci <option> <value>"
+
+uci_expect() {	# current values of the important options of the sections
+	local s o
+	for s in "$@"; do
+		for o in ssid encryption; do printf 'uci\twireless.%s.%s\t%s\n' $s $o "$(uci -q get wireless.$s.$o)"; done
+		for o in hidden disabled; do printf 'uci01\twireless.%s.%s\t%s\n' $s $o "$(uci -q get wireless.$s.$o || echo 0)"; done
+	done
+}
+
+write_expect_main() {	# $1 fh ssid, $2 fh key, $3 bh ssid
+	{ printf 'wl\twl0\t%s\t%s\t0\n' "$1" "$(khash "$2")"
+	  printf 'wl\twl1\t%s\t%s\t0\n' "$1" "$(khash "$2")"
+	  printf 'wl\twl1.1\t%s\t-\t1\n' "$3"
+	  uci_expect default_wl0 default_wl1; } > $EXPECT.new
+	chmod 600 $EXPECT.new; mv $EXPECT.new $EXPECT
+}
+
+cmd_check() {
+	local t a b c d cur r=0
+	[ -s $EXPECT ] || { echo "no $EXPECT"; return 2; }
+	while IFS="$TAB" read -r t a b c d; do
+		case "$t" in
+			wl)
+				[ "$(wl -i "$a" bss 2>/dev/null)" = up ] || { echo "BAD $a: BSS is not up"; r=1; continue; }
+				cur=$(wl_ssid "$a"); [ "$cur" = "$b" ] || { echo "BAD $a: SSID '$cur', expected '$b'"; r=1; }
+				cur=$(is_closed "$a"); [ "$cur" = "$d" ] || { echo "BAD $a: hidden=$cur, expected $d"; r=1; }
+				[ "$c" = - ] || [ "$(pw_hash "$a")" = "$c" ] || { echo "BAD $a: wrong password (hostapd)"; r=1; }
+				;;
+			uci)
+				cur=$(uci -q get "$a"); [ "$cur" = "$b" ] || { echo "BAD $a='$cur', expected '$b'"; r=1; }
+				;;
+			uci01)	# flag: unset = 0
+				cur=$(uci -q get "$a" || echo 0); [ "$cur" = "$b" ] || { echo "BAD $a='$cur', expected '$b'"; r=1; }
+				;;
+		esac
+	done < $EXPECT
+	[ $r = 0 ] && echo "OK: Wi-Fi = expected ($(grep -c "^wl$TAB" $EXPECT) BSS, $(grep -c "^uci" $EXPECT) UCI options)"
+	return $r
+}
+
+# --- change sets: lines "nv key=value" and "uci option=value" ---
+
+# main router: before EasyMesh bring up wl1.1 (UCI guest2) as the hidden backhaul network the standard way. Without this the firmware's
+# Wi-Fi agent considers wl1.1 a new BSS and writes its state into default_wl0 (test #2, V1–V5); with it, V6 PASS (docs/en/engineering.md §12).
+# The main router's 5 GHz guest network (guest2) is unavailable with EasyMesh (as in Minim: there the guest network on the root is wl1.2).
+changes_prebh() {
+	[ "$(uci -q get wireless.guest2.device)" = wl1 ] || die "no UCI section guest2 on wl1 (wl1.1 for the backhaul)"
+	cat <<-EOF
+		uci wireless.guest2.ssid=$(bh_ssid)
+		uci wireless.guest2.key=$(bh_psk)
+		uci wireless.guest2.encryption=sae
+		uci wireless.guest2.hidden=1
+		uci wireless.guest2.mode=ap
+		uci wireless.guest2.disabled=0
+	EOF
+}
+
+prebh_up() {	# 0 = wl1.1 is up with the backhaul SSID
+	local t0 l
+	l=$(changes_prebh) || return 1
+	echo "$l" | apply_list
+	uci commit wireless
+	reload_config
+	t0=$(up)
+	while [ $(($(up) - t0)) -lt 60 ]; do
+		[ "$(wl -i wl1.1 bss 2>/dev/null)" = up ] && [ "$(wl_ssid wl1.1)" = "$(bh_ssid)" ] && { sleep 10; return 0; }
+		sleep 3
+	done
+	return 1
+}
+
+# main router (and the lab): fh/bh profiles; variant V1..V5 (plan.md 7.2): $VARIANT or uci mh7601.backhaul.variant, default V2
+changes_main() {
+	local v ssid key enc names="fh bh" fhb=3 bhb=6 fakm psk=0
+	v=${VARIANT:-$(uci -q get mh7601.backhaul.variant)}; v=${v:-V2}
+	ssid=$(uci -q get wireless.default_wl0.ssid); key=$(uci -q get wireless.default_wl0.key)
+	enc=$(akm_of "$(uci -q get wireless.default_wl0.encryption)")
+	[ -n "$ssid" ] && [ -n "$key" ] && [ -n "$enc" ] || die "Wi-Fi is not WPA2/WPA3 with a password: not configuring EasyMesh"
+	[ "$(uci -q get wireless.default_wl1.ssid)" = "$ssid" ] && [ "$(uci -q get wireless.default_wl1.key)" = "$key" ] &&
+		[ "$(uci -q get wireless.default_wl1.encryption)" = "$(uci -q get wireless.default_wl0.encryption)" ] ||
+		die "EasyMesh has one Wi-Fi profile: name, password and security of 2.4 and 5 GHz must match"
+	fakm=$enc
+	case "$v" in
+		V1) ;;					# as test #1 / Minim
+		V2) psk=1 ;;				# + fh_psk/bh_psk (keys read by libwlmdm.so)
+		V3) psk=1; fakm=psk2 ;;			# + no mixed WPA3 in fh
+		V4) psk=1; names="bh fh" ;;		# + different profile order
+		V5) psk=1; fhb=7; bhb=4 ;;		# + fh on all bands, bh on 5 GHz high only
+		*) die "variant: V1..V5" ;;
+	esac
+	cat <<-EOF
+		nv multiap_mode=3
+		nv map_bss_names=$names
+		nv fh_map=1
+		nv fh_ssid=$ssid
+		nv fh_wpa_psk=$key
+		nv fh_akm=$fakm
+		nv fh_crypto=aes
+		nv fh_band_flag=$fhb
+		nv bh_map=2
+		nv bh_ssid=$(bh_ssid)
+		nv bh_wpa_psk=$(bh_psk)
+		nv bh_akm=sae
+		nv bh_crypto=aes
+		nv bh_band_flag=$bhb
+		nv wl1_mode=ap
+	EOF
+	[ $psk = 1 ] && printf 'nv fh_psk=%s\nnv bh_psk=%s\n' "$key" "$(bh_psk)"
+	return 0
+}
+
+# satellite: $BH_SSID, $BH_PSK from the main router (the agent passes them via the environment)
+changes_sat() {
+	local s5 k5 e5
+	[ -n "$BH_SSID" ] && [ -n "$BH_PSK" ] || die "no backhaul credentials (BH_SSID/BH_PSK from the main router)"
+	s5=$(uci -q get wireless.default_wl1.ssid); k5=$(uci -q get wireless.default_wl1.key); e5=$(uci -q get wireless.default_wl1.encryption)
+	[ "$(uci -q get wireless.default_wl1.mode)" = sta ] && die "wl1 is already a station (backhaul already Wi-Fi?)"
+	[ "$(uci -q get wireless.guest2.device)" = wl1 ] || die "no UCI section guest2 on wl1 (expected network wl1.1)"
+	[ -z "$(uci -q get wireless.bhsat)" ] || die "UCI section bhsat already exists (unfinished switch?)"
+	[ "$(uci show wireless | grep -c "^wireless\.[^.]*\.device='wl1'$")" = 2 ] ||
+		die "exactly 2 UCI sections expected on wl1 (default_wl1, guest2) so that bhsat becomes wl1.2"
+	cat <<-EOF
+		uci wireless.guest2.ssid=$s5
+		uci wireless.guest2.key=$k5
+		uci wireless.guest2.encryption=$e5
+		uci wireless.guest2.mode=ap
+		uci wireless.guest2.disabled=0
+		uci wireless.bhsat=wifi-iface
+		uci wireless.bhsat.device=wl1
+		uci wireless.bhsat.network=lan
+		uci wireless.bhsat.mode=ap
+		uci wireless.bhsat.ssid=$BH_SSID
+		uci wireless.bhsat.key=$BH_PSK
+		uci wireless.bhsat.encryption=sae
+		uci wireless.bhsat.hidden=1
+		uci wireless.bhsat.disabled=0
+		uci wireless.default_wl1.mode=sta
+		uci wireless.default_wl1.ssid=$BH_SSID
+		uci wireless.default_wl1.key=$BH_PSK
+		uci wireless.default_wl1.encryption=sae
+		uci wireless.default_wl1.wds=1
+		uci network.lan.ifname=eth1
+		uci mh7601.main.ap_uplink_wan=0
+		uci mh7601.main.backhaul=wifi
+		nv multiap_mode=2
+		nv map_onboarded=1
+		nv map_bhsta_ifnames=wl1
+		nv wl1_mode=sta
+		nv wl1_map=4
+		nv wl1_dwds=1
+		nv wl1_ssid=$BH_SSID
+		nv wl1_wpa_psk=$BH_PSK
+		nv wl1_akm=sae
+		nv wl1_crypto=aes
+		nv wl0_map=1
+		nv wl1.1_map=1
+	EOF
+}
+
+cmd_plan() {
+	local t="$1" l k v cur
+	PLAN=1
+	case "$t" in
+		main) l=$(changes_prebh; changes_main) || exit 1 ;;
+		sat) BH_SSID=${BH_SSID:-MH7601-BH-xxxx} BH_PSK=${BH_PSK:-example}; l=$(changes_sat) || exit 1 ;;
+		*) die "plan main|sat (revert: restore; differences from the snapshot: diff)" ;;
+	esac
+	echo "Role now: $(role), plan: $t$([ "$t" = main ] && echo " (variant ${VARIANT:-$(uci -q get mh7601.backhaul.variant || echo V2)})"). Changes:"
+	echo "$l" | while read -r kind kv; do
+		k=${kv%%=*}; v=${kv#*=}
+		if [ "$kind" = nv ]; then cur=$(nv "$k"); else cur=$(uci -q get "$k"); fi
+		[ "$cur" = "$v" ] && continue
+		case "$k" in
+			*psk*|*key*) echo "  $kind $k: (secret, changes; value not printed)" ;;
+			*) echo "  $kind $k: '$cur' -> '$v'" ;;
+		esac
+	done
+	case "$t" in
+		main) echo "Next: uci commit + reload_config (wl1.1 = hidden backhaul network, ~15 s without Wi-Fi), nvram commit, nvram restart"
+		      echo "(~20 s without Wi-Fi), watchdog: after 90 s a 100 s check, otherwise restore (reboot, ~5 min)." ;;
+		sat) echo "Next: guest2 (wl1.1) = home 5 GHz and bhsat (wl1.2) = hidden backhaul network + reload_config (~15 s without"
+		     echo "Wi-Fi), the rest of the changes, uci/nvram commit, reboot; confirmation after 120 s of stable operation; without it 420 s"
+		     echo "after boot: restore (reboot)." ;;
+	esac
+}
+
+apply_list() {
+	local kind kv k v
+	while read -r kind kv; do
+		[ -n "$kind" ] || continue
+		k=${kv%%=*}; v=${kv#*=}
+		if [ "$kind" = nv ]; then nvram set "$k=$v"; else uci set "$k=$v"; fi
+	done
+}
+
+experimental() {
+	[ "$(uci -q get mh7601.backhaul.experimental)" = 1 ] || die "Wi-Fi backhaul is still experimental: uci set mh7601.backhaul.experimental=1"
+}
+
+# "before" snapshot: fresh (= current state) or a new one, but only from role off
+ensure_backup() {
+	[ -s $BK/nvram.txt ] && cmd_diff >/dev/null 2>&1 && return 0
+	[ "$(role)" = off ] && [ ! -f $PENDING ] || die "role $(role), but the snapshot is missing or does not match: not risking it"
+	cmd_backup force >/dev/null
+}
+
+cmd_apply() {
+	local t="$1" tmo="${2:-420}" l s k
+	[ "$t" = main ] && experimental
+	[ -f $PENDING ] && die "the previous satellite switch is not confirmed yet"
+	[ -f $LABMARK ] && die "lab in progress (restore or reboot)"
+	case "$tmo" in ''|*[!0-9]*) tmo=420 ;; esac; [ "$tmo" -lt 300 ] && tmo=300
+	case "$t" in
+		main)
+			[ "$(uci -q get mh7601.main.mode)" = ap ] && die "this router is an access point, not the main router"
+			[ "$(role)" = off ] || die "role is already $(role)"
+			[ "$(uci -q get wireless.guest2.disabled)" = 1 ] || die "5 GHz guest network (guest2, wl1.1) is enabled: EasyMesh takes wl1.1 for the backhaul; disable it first"
+			changes_prebh >/dev/null || exit 1
+			l=$(changes_main) || exit 1
+			ensure_backup
+			log "EasyMesh: step 1: wl1.1 = hidden backhaul network $(bh_ssid) (Wi-Fi restart ~15 s)"
+			prebh_up || { log "wl1.1 did not come up in 60 s: restoring"; cmd_restore prebh-fail; exit 1; }
+			echo "$l" | apply_list
+			write_expect_main "$(uci -q get wireless.default_wl0.ssid)" "$(uci -q get wireless.default_wl0.key)" "$(bh_ssid)"
+			uci_expect guest2 >> $EXPECT
+			rm -f $MAINOK
+			nvram commit
+			log "EasyMesh: step 2: controller (backhaul $(bh_ssid), variant ${VARIANT:-$(uci -q get mh7601.backhaul.variant || echo V2)}); Wi-Fi restart, guard in 90 s"
+			bg guard "exec /usr/sbin/mh7601-backhaul guard 90" || log "WARNING: guard did not start"
+			nvram restart
+			;;
+		sat)
+			[ "$(uci -q get mh7601.main.mode)" = ap ] || die "the satellite must first work as an access point (cable)"
+			[ "$(role)" = off ] || die "role is already $(role)"
+			l=$(changes_sat) || exit 1
+			ensure_backup
+			rm -f $FAILF $OKFROM /tmp/mh7601-bh-cfail
+			# as prebh on the main router: wl1.1 (guest2) = home 5 GHz and wl1.2 (bhsat) = hidden backhaul network
+			# are brought up while still on cable the standard way, so that after EasyMesh the Wi-Fi agent does not consider them new BSS
+			# (it writes a new BSS into default_wl0: phase A wl1.1 on the main router, phase B wl1.2 on the satellite, E14)
+			s=$(uci -q get wireless.default_wl1.ssid)
+			log "Wi-Fi backhaul: step 1: wl1.1 = $s, wl1.2 = $BH_SSID (hidden) (Wi-Fi restart ~15 s)"
+			echo "$l" | grep -E '^uci wireless\.(guest2|bhsat)[.=]' | apply_list
+			uci commit wireless
+			reload_config
+			k=$(up)
+			while [ $(($(up) - k)) -lt 60 ]; do
+				[ "$(wl -i wl1.1 bss 2>/dev/null)" = up ] && [ "$(wl_ssid wl1.1)" = "$s" ] &&
+					[ "$(wl -i wl1.2 bss 2>/dev/null)" = up ] && [ "$(wl_ssid wl1.2)" = "$BH_SSID" ] && break
+				sleep 3
+			done
+			[ "$(wl -i wl1.1 bss 2>/dev/null)" = up ] && [ "$(wl -i wl1.2 bss 2>/dev/null)" = up ] ||
+				{ log "wl1.1/wl1.2 did not come up in 60 s: restoring"; cmd_restore presat-fail; exit 1; }
+			sleep 10
+			echo "$l" | apply_list
+			# expected after the switch: 2.4 = wl0, 5 GHz for clients = wl1.1 (the same names and passwords, not hidden);
+			# UCI of the client sections unchanged (ssid, encryption, hidden, disabled: E14 broke default_wl0), bhsat = backhaul
+			k=$(uci -q get wireless.default_wl0.key)
+			{ printf 'wl\twl0\t%s\t%s\t0\n' "$(uci -q get wireless.default_wl0.ssid)" "$(khash "$k")"
+			  printf 'wl\twl1.1\t%s\t%s\t0\n' "$s" "$(khash "$(uci -q get wireless.guest2.key)")"
+			  uci_expect default_wl0 guest2
+			  printf 'uci\twireless.bhsat.ssid\t%s\n' "$BH_SSID"; } > $EXPECT.new
+			chmod 600 $EXPECT.new; mv $EXPECT.new $EXPECT
+			uci commit wireless; uci commit network; uci commit mh7601
+			nvram commit
+			echo "$tmo" > $PENDING
+			sync
+			log "switching to Wi-Fi backhaul ($BH_SSID); reboot; without confirmation ${tmo} s after start: restore"
+			sleep 2
+			reboot
+			;;
+		*) die "apply main|sat" ;;
+	esac
+}
+
+# the PSI stack (wifi_md, cmsMgm_saveConfigToFlash) writes asynchronously after nvram commit: wait until the file has not changed for 6 s
+psi_settle() {
+	local i=0 a b
+	a=$(md5sum < /data/psi_wifi 2>/dev/null)
+	while [ $i -lt 30 ]; do
+		sleep 2; b=$(md5sum < /data/psi_wifi 2>/dev/null)
+		if [ "$a" = "$b" ]; then i=$((i + 1)); [ $i -ge 3 ] && return 0; else a=$b; i=0; fi
+	done
+	return 1
+}
+
+# full restore of the "before" snapshot: nvram (changed -> as before, new -> unset), UCI, PSI, reboot.
+# Test #2 V1: a PSI copy right after nvram commit did not survive (the stack wrote its state later), hence psi_settle,
+# copy, re-check; after boot, boot checks the diff and repeats the restore if needed (up to 2 attempts).
+cmd_restore() {
+	local why="${1:-manual}" t=/tmp/mh7601-bh-restore n op k v f a
+	[ -s $BK/nvram.txt ] && [ "$(wc -l < $BK/nvram.txt)" -gt 500 ] || die "restore: no full snapshot $BK"
+	mkdir /tmp/mh7601-bh-restore.lock 2>/dev/null || die "restore is already running"
+	log "restore ($why): role $(role); snapshot $(cat $BK/date 2>/dev/null)"
+	[ "$2" = nosnap ] || cmd_snapshot "pre-restore-$why" >/dev/null
+	nvram show 2>/dev/null > $t.now
+	awk -F= 'NR == FNR { if (index($0, "=") > 1) b[$1] = substr($0, length($1) + 2); next }
+		index($0, "=") > 1 { n[$1] = substr($0, length($1) + 2) }
+		END { for (k in n) if (!(k in b)) print "U\t" k
+		      for (k in b) if (!(k in n) || n[k] != b[k]) print "S\t" k "\t" b[k] }' $BK/nvram.txt $t.now > $t.cmds
+	n=$(grep -c . $t.cmds)
+	while IFS="$TAB" read -r op k v; do
+		[ -n "$k" ] || continue
+		if [ "$op" = U ]; then nvram unset "$k"; else nvram set "$k=$v"; fi
+	done < $t.cmds
+	nvram commit
+	# nvram commit makes the stack restart Wi-Fi, and during the restart the firmware's Wi-Fi agent rewrites UCI from MDM
+	# (temporary disabled/hidden, backhaul profile). So UCI only after PSI has settled and with a check (E19b, 03.12)
+	psi_settle || log "WARNING: PSI did not settle in 60 s"
+	if [ -f $BK/psi_wifi ]; then
+		for a in 1 2 3; do
+			cp $BK/psi_wifi /data/psi_wifi; cp $BK/psi_wifi /data/psibackup_wifi; sync
+			sleep 4
+			cmp -s $BK/psi_wifi /data/psi_wifi && cmp -s $BK/psi_wifi /data/psibackup_wifi && break
+			log "WARNING: PSI rewritten after copying (attempt $a)"
+		done
+	fi
+	for a in 1 2 3; do
+		k=0
+		for f in $CONFS; do [ -f $BK/$f ] && { cp -p $BK/$f /etc/config/$f; }; done
+		sync; sleep 4
+		for f in $CONFS; do [ -f $BK/$f ] && ! cmp -s $BK/$f /etc/config/$f && k=1; done
+		[ $k = 0 ] && break
+		log "WARNING: UCI rewritten after copying (attempt $a)"
+	done
+	f=$(cat $RCHECK 2>/dev/null); echo $(( ${f:-0} + 1 )) > $RCHECK
+	# the satellite rolled back by itself: do not try Wi-Fi again until the main router resets the choice to cable (the agent reports bhfail=1; E16)
+	case "$why" in sat-bad|sat-timeout|no-main|presat-fail)
+		[ "$(uci -q get mh7601.main.mode)" = ap ] && echo "$why $(date '+%F %T')" > $FAILF ;;
+	esac
+	# main router: stop offering the Wi-Fi backhaul to satellites
+	[ "$(uci -q get mh7601.main.mode)" = ap ] || sed -i 's/^backhaul=wifi$/backhaul=eth/' $ST/mesh/* 2>/dev/null
+	rm -f $PENDING $EXPECT $MAINOK $LABMARK $OKFROM $t.now $t.cmds /tmp/mh7601-bh-tick /tmp/mh7601-bh-cfail
+	sync
+	log "restore ($why): $n nvram keys, UCI $CONFS, PSI from the snapshot; reboot"
+	sleep 2
+	reboot
+}
+
+# satellite: confirm the switch (the agent calls it every 10 s while the main router is reachable). Test #2 phase B: at t≈40 s everything
+# is right, and at t≈55 wbd_slave applies the controller's config and restarts Wi-Fi, so confirm only after
+# CONFIRM_STABLE s of continuous check with wbd_slave running. 12 check failures in a row (~2 min) -> restore.
+# satellite (E19, 03.12): at start wbd_slave temporarily disables the fronthaul and hides the backhaul BSS, and the firmware's Wi-Fi agent
+# writes these flags into the first UCI section (default_wl0.disabled/hidden), although the radio (nvram, hostapd) is right. If check
+# fails only because of the hidden/disabled flags of the expected sections, put them back into UCI: uci commit without reload_config
+# (the radio is not touched; UCI must be right, because the next UCI -> nvram would hand it to the radio). 0 = check OK
+uci_heal() {
+	local out bad o v n=0
+	[ "$(role)" = sat ] && [ -s $EXPECT ] && pidof wbd_slave >/dev/null || return 1
+	out=$(cmd_check) && return 0
+	bad=$(echo "$out" | grep '^BAD')
+	[ -n "$bad" ] || return 1
+	echo "$bad" | grep -vqE "^BAD wireless\.[A-Za-z0-9_]+\.(hidden|disabled)='" && return 1	# other mismatches: do not heal
+	for o in $(echo "$bad" | sed -E "s/^BAD (wireless\.[A-Za-z0-9_]+\.(hidden|disabled))=.*/\1/"); do
+		v=$(awk -F"$TAB" -v o="$o" '$1 == "uci01" && $2 == o { print $3; exit }' $EXPECT)
+		case "$v" in
+			0) uci -q delete "$o" ;;
+			1) uci set "$o=1" ;;
+			*) return 1 ;;
+		esac
+		n=$((n + 1))
+	done
+	uci commit wireless
+	log "UCI: flags from the EasyMesh stack reverted ($n: $(echo "$bad" | sed -E "s/^BAD wireless\.//; s/=.*//" | tr '\n' ' ')), without Wi-Fi restart (E19)"
+	cmd_check >/dev/null
+}
+
+cmd_confirm() {
+	local out n now f
+	[ -f $PENDING ] || { echo "nothing to confirm"; return 0; }
+	now=$(up)
+	if ! pidof wbd_slave >/dev/null; then rm -f $OKFROM; echo "wbd_slave is not running yet"; return 1; fi
+	uci_heal >/dev/null 2>&1
+	if out=$(cmd_check); then
+		rm -f /tmp/mh7601-bh-cfail
+		f=$(cat $OKFROM 2>/dev/null)
+		[ -n "$f" ] || { f=$now; echo $f > $OKFROM; }
+		if [ $((now - f)) -lt $CONFIRM_STABLE ]; then echo "check OK $((now - f)) s of $CONFIRM_STABLE"; return 1; fi
+		rm -f $PENDING $OKFROM; sync
+		log "Wi-Fi backhaul confirmed (main router reachable, $CONFIRM_STABLE s stable, $out)"
+		return 0
+	fi
+	rm -f $OKFROM
+	n=$(( $(cat /tmp/mh7601-bh-cfail 2>/dev/null || echo 0) + 1 )); echo $n > /tmp/mh7601-bh-cfail
+	log "main router reachable, but satellite Wi-Fi is not as expected ($n/12): $(echo "$out" | head -3 | tr '\n' ';')"
+	[ $n -ge 12 ] && cmd_restore sat-bad
+	return 1
+}
+
+# satellite watchdog after a reboot: no confirmation by the deadline -> restore
+cmd_watch() {
+	local dl
+	dl=$(cat $PENDING 2>/dev/null) || return 0
+	while [ -f $PENDING ] && [ "$(up)" -lt "$dl" ]; do sleep 10; done
+	[ -f $PENDING ] && cmd_restore sat-timeout
+	return 0
+}
+
+# main router watchdog: after $1 s (default 90) 10 checks every 10 s; 2 failures in a row -> restore, all passed -> bh-main-ok
+cmd_guard() {
+	local i=0 bad=0 out
+	[ "$(role)" = main ] || return 0
+	rm -f $MAINOK
+	[ -s $EXPECT ] && [ -s $BK/nvram.txt ] || { log "main router guard: no $EXPECT or snapshot: cannot verify"; return 1; }
+	sleep "${1:-90}"
+	while [ $i -lt 10 ]; do
+		[ "$(role)" = main ] || return 0
+		if out=$(cmd_check); then bad=0; else
+			bad=$((bad + 1))
+			if [ $bad -ge 2 ]; then
+				log "main router guard: Wi-Fi after EasyMesh is not as expected: $(echo "$out" | head -4 | tr '\n' ';')"
+				cmd_restore main-bad
+				return 1
+			fi
+		fi
+		i=$((i + 1)); sleep 10
+	done
+	date '+%F %T' > $MAINOK
+	log "main router guard: EasyMesh verified ($out), backhaul can be given to satellites"
+}
+
+# main router's agent (every 10–30 s): after bh-main-ok Wi-Fi must stay as expected; 3 failures in a row -> restore
+cmd_tick() {
+	local n out
+	[ "$(role)" = main ] && [ -f $MAINOK ] && [ ! -f $LABMARK ] || { rm -f /tmp/mh7601-bh-tick; return 0; }
+	out=$(cmd_check) && { rm -f /tmp/mh7601-bh-tick; return 0; }
+	n=$(( $(cat /tmp/mh7601-bh-tick 2>/dev/null || echo 0) + 1 )); echo $n > /tmp/mh7601-bh-tick
+	log "main router Wi-Fi check failed ($n/3): $(echo "$out" | head -3 | tr '\n' ';')"
+	[ $n -ge 3 ] && cmd_restore main-bad-late
+	return 0
+}
+
+# --- lab (plan.md 7.2): controller profile on this router, observation, snapshot, restore ---
+
+
+lab_state() {	# radio state line without secrets; password: fh/bh/other by hash
+	local i h p
+	for i in wl0 wl0.1 wl1 wl1.1 wl1.2; do
+		[ -d /sys/class/net/$i ] || continue
+		h=$(pw_hash $i)
+		case "$h" in "$FHH") p=fh ;; "$BHH") p=bh ;; '') p=- ;; *) p=other ;; esac
+		printf "%s[%s ssid='%s' hid=%s map=%s pw=%s] " $i "$(wl -i $i bss 2>/dev/null)" "$(wl_ssid $i)" "$(is_closed $i)" \
+			"$(wl -i $i map 2>/dev/null | cut -d: -f1)" $p
+	done
+	printf 'mm=%s wbd_m=%s wbd_s=%s uci_wl0=%s/%s/%s\n' "$(nv multiap_mode)" "$(pidof wbd_master | wc -w)" "$(pidof wbd_slave | wc -w)" \
+		"$(uci -q get wireless.default_wl0.ssid)" "$(uci -q get wireless.default_wl0.encryption)" "$(uci -q get wireless.default_wl0.hidden)"
+}
+
+cmd_lab() {
+	local v="$1" keep=0 ex="" a
+	shift
+	case "$v" in V[1-5]) ;; *) die "lab V1..V5 [keep] [key=value ...]" ;; esac
+	for a in "$@"; do
+		case "$a" in
+			keep) keep=1 ;;
+			prebh) ex="$ex prebh" ;;
+			*) echo "$a" | grep -qE '^[a-z0-9_.]{1,40}=[A-Za-z0-9._:-]{0,40}$' || die "invalid: $a"; ex="$ex $a" ;;
+		esac
+	done
+	[ "$(role)" = off ] || die "role $(role): lab only from a clean state (multiap_mode=0)"
+	[ -f $PENDING ] && die "unfinished satellite switch"
+	[ -f $LABMARK ] && die "lab already running ($LABLOG)"
+	[ -s $BK/nvram.txt ] || die "no snapshot $BK"
+	cmd_diff >/dev/null 2>&1 || die "current state ≠ $BK ('mh7601-backhaul diff'); if the state is surely clean: 'backup force'"
+	VARIANT=$v LABPSK=x changes_main >/dev/null || exit 1
+	touch $LABMARK
+	bg lab "exec /usr/sbin/mh7601-backhaul lab-run $v $keep$ex" || { rm -f $LABMARK; die "could not start in the background"; }
+	echo "Lab $v started in the background: this router's Wi-Fi will restart (~20 s), 120 s of observation,"
+	[ $keep = 1 ] && echo "then a snapshot; NO restore (keep): run 'mh7601-backhaul restore' by hand afterwards." ||
+		echo "then a snapshot and restore (reboot, ~3 min). Log: $LABLOG"
+}
+
+cmd_lab_run() {
+	local v="$1" keep="$2" a t0 t out d ssid key
+	shift 2
+	touch $LABMARK
+	LABPSK=$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20)	# only for the iteration, never stored
+	ssid=$(uci -q get wireless.default_wl0.ssid); key=$(uci -q get wireless.default_wl0.key)
+	FHH=$(khash "$key"); BHH=$(khash "$LABPSK")
+	{ echo "=== lab $v $(date '+%F %T'), keep=$keep, extra:${*:- none}"
+	  echo "fh='$ssid' bh='$(bh_ssid)'"; } >> $LABLOG
+	# prebh (V6 hypothesis): wl1.1 is brought up BEFORE EasyMesh the standard way as the hidden backhaul network (UCI guest2),
+	# so that the Wi-Fi agent does not consider it a new BSS (in V1–V4 it wrote the wl1.1 state into default_wl0)
+	case " $* " in *" prebh "*)
+		echo "prebh: guest2 (wl1.1) = hidden backhaul network, reload_config" >> $LABLOG
+		prebh_up || echo "prebh: wl1.1 did not come up within 60 s" >> $LABLOG
+		echo "t=pre $(lab_state)" >> $LABLOG ;;
+	esac
+	VARIANT=$v changes_main | grep -vE 'psk=' | sed 's/^/  /' >> $LABLOG
+	VARIANT=$v changes_main | apply_list
+	for a in "$@"; do [ "$a" = prebh ] || nvram set "$a"; done
+	write_expect_main "$ssid" "$key" "$(bh_ssid)"
+	case " $* " in *" prebh "*) uci_expect guest2 >> $EXPECT ;; esac
+	nvram commit
+	echo "t=0 $(lab_state)" >> $LABLOG
+	logger -t $LOGT "lab $v: nvram restart"
+	t0=$(up)
+	nvram restart
+	for t in 15 30 45 60 90 120; do
+		while [ $(($(up) - t0)) -lt $t ]; do sleep 2; done
+		echo "t=$t $(lab_state)" >> $LABLOG
+	done
+	out=$(cmd_check) && echo "RESULT $v: PASS" >> $LABLOG || echo "RESULT $v: FAIL" >> $LABLOG
+	echo "$out" | sed 's/^/  /' >> $LABLOG
+	d=$(cmd_snapshot lab-$v)
+	{ echo "snapshot: $d; differences from bh-backup:"; sed 's/^/  /' "$d/diff.txt"; } >> $LABLOG
+	if [ "$keep" = 1 ]; then
+		echo "keep: no restore; run 'mh7601-backhaul restore lab-$v' by hand" >> $LABLOG
+		return 0
+	fi
+	cmd_restore "lab-$v" nosnap
+}
+
+# after restore: once Wi-Fi is up, the state must = the snapshot; otherwise one more restore (up to 2 attempts in total)
+cmd_rverify() {
+	local n out
+	n=$(cat $RCHECK 2>/dev/null) || return 0
+	sleep 90
+	if out=$(cmd_diff 2>&1); then
+		rm -f $RCHECK $DIRTY; log "restore verified after start: state = snapshot (attempt $n)"; return 0
+	fi
+	# the radio (nvram, PSI) = the snapshot, but the firmware's Wi-Fi agent rewrote UCI during boot (E19b): UCI only, no reboot
+	if echo "$out" | grep -q '^nvram: 0 ' && ! echo "$out" | grep -qE '^psi_wifi: differs|^uci (network|mh7601): differs'; then
+		for f in wireless; do [ -f $BK/$f ] && cp -p $BK/$f /etc/config/$f; done
+		sync; sleep 4
+		if out=$(cmd_diff 2>&1); then
+			rm -f $RCHECK $DIRTY; log "restore verified after start: the stack rewrote UCI wireless: restored without reboot (attempt $n)"; return 0
+		fi
+	fi
+	log "after restore state ≠ snapshot (attempt $n): $(echo "$out" | grep -v ': =$' | head -4 | tr '\n' ';')"
+	if [ "${n:-9}" -lt 2 ]; then
+		cmd_restore "verify-$n"
+	else
+		rm -f $RCHECK; echo "$(date '+%F %T')" > $DIRTY
+		log "WARNING: restore did not give a clean state in 2 attempts: manual check needed (snapshots in $SNAP); Wi-Fi sync by the agent stopped ($DIRTY)"
+	fi
+}
+
+# --- init ---
+cmd_boot() {
+	if [ -f $RCHECK ]; then
+		bg rverify "exec /usr/sbin/mh7601-backhaul rverify"
+	elif [ -f $PENDING ]; then
+		bg watch "exec /usr/sbin/mh7601-backhaul watch"
+	elif [ "$(role)" = main ] && [ "$(uci -q get mh7601.main.mode)" != ap ]; then
+		bg guard "exec /usr/sbin/mh7601-backhaul guard 180"	# re-check EasyMesh after every boot
+	fi
+	return 0
+}
+
+cmd_report() {
+	local i
+	echo "### $(uci -q get system.@system[0].hostname) $(date '+%F %T'), uptime $(up) s, mode $(uci -q get mh7601.main.mode)"
+	cmd_status
+	echo "### radios"
+	for i in wl0 wl0.1 wl1 wl1.1 wl1.2; do
+		[ -d /sys/class/net/$i ] || continue
+		echo "$i: bss=$(wl -i $i bss 2>/dev/null) ap=$(wl -i $i ap 2>/dev/null) ssid=$(wl_ssid $i) hidden=$(is_closed $i) map=$(wl -i $i map 2>/dev/null | cut -d: -f1) chanspec=$(wl -i $i chanspec 2>/dev/null | cut -d' ' -f1) clients=$(wl -i $i assoclist 2>/dev/null | grep -c assoclist)"
+	done
+	[ -s $EXPECT ] && { echo "### check"; cmd_check; }
+	echo "### bridge and processes"
+	brctl show br-lan 2>/dev/null | awk 'NR>1 {print $NF}' | tr '\n' ' '; echo
+	for i in wbd_master wbd_slave ieee1905 bsd hostapd wpa_supplicant acsd2; do printf '%s=%s ' $i "$(pidof $i | wc -w)"; done; echo
+	echo "### gateway: $(ping -c 2 -W 2 "$(uci -q get network.lan.gateway || echo 127.0.0.1)" 2>/dev/null | tail -1)"
+	echo "### internet: $(ping -c 2 -W 2 1.1.1.1 2>/dev/null | tail -1)"
+	echo "### log (backhaul, mesh, wbd, disassoc)"
+	logread | grep -v CEVENT_APP | grep -iE "mh7601-(backhaul|mesh)|wbd|1905|disassoc|deauth" | tail -25 | grep -viE "psk|passphrase|key="
+	return 0
+}
+
+case "$1" in
+	report) cmd_report ;;
+	status) cmd_status ;;
+	check) cmd_check ;;
+	diff) cmd_diff "$2" ;;
+	backup) cmd_backup "$2" ;;
+	snapshot) cmd_snapshot "$2" ;;
+	plan) cmd_plan "$2" ;;
+	apply) cmd_apply "$2" "$3" ;;
+	confirm) cmd_confirm ;;
+	heal) uci_heal ;;
+	restore|revert) cmd_restore "$2" "$3" ;;
+	lab) shift; cmd_lab "$@" ;;
+	lab-run) shift; cmd_lab_run "$@" ;;
+	guard) cmd_guard "$2" ;;
+	rverify) cmd_rverify ;;
+	tick) cmd_tick ;;
+	watch) cmd_watch ;;
+	boot) cmd_boot ;;
+	bh-ssid) bh_ssid ;;
+	bh-state) bh_state ;;
+	bh) b=$(cur_bh); [ "$b" = wifi ] && b="wifi $(wl -i wl1 rssi 2>/dev/null)"; echo "$b" ;;
+	*) sed -n '2,32p' "$0"; exit 1 ;;
+esac

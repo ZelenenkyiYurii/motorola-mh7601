@@ -1,0 +1,57 @@
+{
+	"admin/status": {
+		"depends": {
+			"uci": {
+				"mh7601": {
+					"ui": {
+						"advanced": "1"
+					}
+				}
+			}
+		}
+	},
+	"admin/system": {
+		"depends": {
+			"uci": {
+				"mh7601": {
+					"ui": {
+						"advanced": "1"
+					}
+				}
+			}
+		}
+	},
+	"admin/services": {
+		"depends": {
+			"uci": {
+				"mh7601": {
+					"ui": {
+						"advanced": "1"
+					}
+				}
+			}
+		}
+	},
+	"admin/network": {
+		"depends": {
+			"uci": {
+				"mh7601": {
+					"ui": {
+						"advanced": "1"
+					}
+				}
+			}
+		}
+	},
+	"admin/vpn": {
+		"depends": {
+			"uci": {
+				"mh7601": {
+					"ui": {
+						"advanced": "1"
+					}
+				}
+			}
+		}
+	}
+}

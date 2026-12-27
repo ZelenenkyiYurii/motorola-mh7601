@@ -1,0 +1,15 @@
+#!/bin/sh /etc/rc.common
+# EEE off on eth0 BEFORE the network starts (S20network). ethtool --set-eee on a link that is up reconnects eth0 (~3 s):
+# from rc.local (+10 s) this dropped the just-established PPPoE session at ~37 s of boot (seen in boot logs).
+# The fallback stays in rc.local: it fires only if this failed (EEE still enabled).
+
+START=19
+
+start() {
+	local err
+	if err=$(ethtool --set-eee eth0 eee off 2>&1); then
+		logger -t mh7601-eee "EEE on eth0 disabled before network start"
+	else
+		logger -t mh7601-eee "could not disable EEE before network start ($err), rc.local will retry"
+	fi
+}

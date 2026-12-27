@@ -1,0 +1,5 @@
+# LF everywhere: shell scripts with CRLF (Windows checkout) do not run on the router
+* text=auto eol=lf
+*.lmo binary
+*.png binary
+luci-app/root/usr/share/zoneinfo/** binary

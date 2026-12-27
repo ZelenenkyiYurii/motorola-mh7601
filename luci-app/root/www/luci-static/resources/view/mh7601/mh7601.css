@@ -1,0 +1,45 @@
+/* MH7601 panel: phone layout (stage 9). Loaded by view/mh7601/common.js.
+   On a phone the bootstrap theme (mobile.css, max-device-width) already turns .table into flex and hides the headers,
+   but without column labels; here are our own cards with higher specificity (.table.mh-table ...),
+   max-width so that it also works in a narrowed window on a laptop. */
+
+/* table buttons do not wrap their label ("Forget" in a narrow column); on a PC action buttons stay on one line */
+.table.mh-table .btn { white-space: nowrap; }
+.table.mh-table .td.right { white-space: nowrap; }
+
+@media screen and (max-width: 600px) {
+	/* tables with headers -> cards */
+	.table.mh-table { display: block; width: 100%; border: none; background: none; }
+	.table.mh-table .tr.table-titles { display: none; }
+	.table.mh-table .tr {
+		display: block; margin: 0 0 .6em; padding: .4em .6em;
+		border: 1px solid #ddd; border-radius: 6px; background: #fff;
+	}
+	.table.mh-table .tr .td {
+		display: flex; flex: none; width: auto; max-width: none; padding: .15em 0;
+		border: none; text-align: left; overflow: visible; white-space: normal; word-break: break-word;
+	}
+	.table.mh-table .tr .td:first-child { font-size: 1.05em; padding-bottom: .3em; }
+	.table.mh-table .tr .td[data-title]::before {
+		content: attr(data-title); display: block; flex: 0 0 42%; padding-right: .6em;
+		color: #777; font-weight: normal;
+	}
+	.table.mh-table .tr .td.mh-na { display: none; }
+	.table.mh-table .tr .td.right { justify-content: flex-start; flex-wrap: wrap; gap: .4em; padding-top: .4em; }
+	.table.mh-table .tr .td.right .btn { flex: 1 1 auto; }
+
+	/* name: value (Overview) */
+	.table.mh-kv { display: block; width: 100%; }
+	.table.mh-kv .tr { display: flex; flex-wrap: nowrap; margin: 0; padding: .3em 0; border-top: 1px solid #eee; }
+	.table.mh-kv .tr .td { display: block; flex: 1 1 58%; width: auto !important; padding: 0 .3em; border: none;
+		word-break: break-word; }
+	.table.mh-kv .tr .td:first-child { flex: 0 0 42%; color: #777; }
+
+	/* bigger touch targets */
+	#maincontent .btn, #maincontent .cbi-button { min-height: 40px; margin: .2em 0; }
+	#maincontent .cbi-page-actions .btn, #maincontent .cbi-page-actions .cbi-button { min-height: 40px; }
+
+	/* Log: wide text scrolls inside the box, not the page */
+	#lg-out { font-size: 11px !important; line-height: 1.35 !important; }
+	#maincontent h2 { font-size: 1.4em; }
+}

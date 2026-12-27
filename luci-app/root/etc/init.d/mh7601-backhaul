@@ -1,0 +1,16 @@
+#!/bin/sh /etc/rc.common
+# MH7601 (stage 7), Wi-Fi backhaul watchdogs after boot (mh7601-backhaul boot, in the background via start-stop-daemon):
+#   satellite with an unfinished switch (bh-pending): if the agent does not confirm the link to the main router and the right Wi-Fi
+#   in the allotted time, restore (nvram + UCI + PSI) and reboot;
+#   main router with EasyMesh (multiap_mode=3): Wi-Fi check after 3 min (guard): yes -> bh-main-ok, no -> restore.
+# Without EasyMesh and an unfinished switch it does nothing.
+
+START=12
+
+boot() {
+	/usr/sbin/mh7601-backhaul boot
+}
+
+start() {
+	return 0
+}

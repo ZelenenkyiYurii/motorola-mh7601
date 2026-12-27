@@ -1,0 +1,92 @@
+{
+	"luci-app-mh7601": {
+		"description": "MH7601 panel",
+		"read": {
+			"ubus": {
+				"mh7601": [
+					"status",
+					"clients",
+					"logs",
+					"zones",
+					"mode_status",
+					"mode_plan",
+					"mesh_list",
+					"mesh_status",
+					"mesh_log_list",
+					"mesh_log",
+					"backhaul_status",
+					"lan_status"
+				],
+				"luci": [
+					"getTimezones",
+					"getLocaltime"
+				],
+				"file": [
+					"read"
+				]
+			},
+			"uci": [
+				"network",
+				"wireless",
+				"system",
+				"led_status",
+				"mh7601",
+				"dhcp",
+				"firewall"
+			],
+			"file": {
+				"/etc/mh7601/log/*": [
+					"read"
+				],
+				"/tmp/mh7601-log.buf": [
+					"read"
+				],
+				"/tmp/mh7601-act/*": [
+					"read"
+				],
+				"/tmp/dhcp.leases": [
+					"read"
+				],
+				"/tmp/mh7601-satlog/*": [
+					"read"
+				]
+			}
+		},
+		"write": {
+			"ubus": {
+				"mh7601": [
+					"led_preview",
+					"activity_clear",
+					"mode_apply",
+					"mode_confirm",
+					"mode_rollback",
+					"mesh_approve",
+					"mesh_forget",
+					"mesh_backhaul",
+					"set_lang",
+					"set_ui",
+					"client_block",
+					"lan_apply",
+					"lan_confirm",
+					"lan_rollback"
+				],
+				"luci": [
+					"setLocaltime",
+					"setPassword"
+				],
+				"system": [
+					"reboot"
+				]
+			},
+			"uci": [
+				"network",
+				"wireless",
+				"system",
+				"led_status",
+				"mh7601",
+				"dhcp",
+				"firewall"
+			]
+		}
+	}
+}

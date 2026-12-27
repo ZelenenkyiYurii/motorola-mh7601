@@ -1,0 +1,48 @@
+<%#
+ Copyright 2008 Steven Barth <steven@midlink.org>
+ Copyright 2008-2019 Jo-Philipp Wich <jo@mein.io>
+ Licensed to the public under the Apache License 2.0.
+-%>
+
+<%
+	if not luci.dispatcher.context.template_header_sent then
+		include("themes/" .. theme .. "/header")
+		luci.dispatcher.context.template_header_sent = true
+	end
+
+	local applyconf = luci.config and luci.config.apply
+%>
+
+<script type="text/javascript" src="<%=resource%>/promis.min.js?v=220803.80984"></script>
+<%
+	-- motorola-mesh: resource version = LuCI version + newest mtime of the MH7601 pages and theme menu (the browser cache refreshes by itself)
+	local mh_fs, mh_v = require "nixio.fs", 0
+	for _, mh_d in ipairs({ "/www/luci-static/resources/view/mh7601", "/www/luci-static/resources/mh7601" }) do
+		for f in (mh_fs.dir(mh_d) or function() end) do
+			local m = mh_fs.stat(mh_d .. "/" .. f, "mtime") or 0
+			if m > mh_v then mh_v = m end
+		end
+	end
+%>
+<script type="text/javascript" src="<%=resource%>/luci.js?v=220803.80984-<%=mh_v%>"></script>
+<script type="text/javascript">
+	L = new LuCI(<%= luci.http.write_json({
+		token          = token,
+		media          = media,
+		resource       = resource,
+		scriptname     = luci.http.getenv("SCRIPT_NAME"),
+		pathinfo       = luci.http.getenv("PATH_INFO"),
+		documentroot   = luci.http.getenv("DOCUMENT_ROOT"),
+		requestpath    = luci.dispatcher.context.requestpath,
+		dispatchpath   = luci.dispatcher.context.path,
+		pollinterval   = luci.config.main.pollinterval or 5,
+		ubuspath       = luci.config.main.ubuspath or '/ubus/',
+		sessionid      = luci.dispatcher.context.authsession,
+		nodespec       = luci.dispatcher.context.dispatched,
+		apply_rollback = math.max(applyconf and applyconf.rollback or 30, 30),
+		apply_holdoff  = math.max(applyconf and applyconf.holdoff or 4, 1),
+		apply_timeout  = math.max(applyconf and applyconf.timeout or 5, 1),
+		apply_display  = math.max(applyconf and applyconf.display or 1.5, 1),
+		rollback_token = rollback_token
+	}) %>);
+</script>

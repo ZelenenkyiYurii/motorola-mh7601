@@ -1,0 +1,9 @@
+firmware-dump/
+*.bin
+*.tar.gz
+*.key
+*.pem
+__pycache__/
+logs/
+deploy.local
+scripts/export-public.local

@@ -1,0 +1,2014 @@
+msgid ""
+msgstr ""
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: view/mh7601/activity.js:37
+msgid "No data"
+msgstr "Немає даних"
+
+#: view/mh7601/activity.js:70
+#: view/mh7601/activity.js:71
+#: view/mh7601/activity.js:135
+#: view/mh7601/clients.js:159
+#: view/mh7601/clients.js:173
+#: view/mh7601/overview.js:173
+#: view/mh7601/wan.js:203
+msgid "Device"
+msgstr "Пристрій"
+
+#: view/mh7601/activity.js:70
+msgid "Domain"
+msgstr "Домен"
+
+#: view/mh7601/activity.js:70
+msgid "Queries"
+msgstr "Запитів"
+
+#: view/mh7601/activity.js:70
+#: view/mh7601/activity.js:71
+msgid "First"
+msgstr "Вперше"
+
+#: view/mh7601/activity.js:70
+#: view/mh7601/activity.js:71
+msgid "Last"
+msgstr "Востаннє"
+
+#: view/mh7601/activity.js:71
+msgid "Protocol/port"
+msgstr "Протокол/порт"
+
+#: view/mh7601/activity.js:71
+msgid "Domain (from DNS)"
+msgstr "Домен (з DNS)"
+
+#: view/mh7601/activity.js:75
+#: view/mh7601/activity.js:84
+msgid "Domains"
+msgstr "Домени"
+
+#: view/mh7601/activity.js:75
+#: view/mh7601/activity.js:79
+msgid "showing %d"
+msgstr "показано %d"
+
+#: view/mh7601/activity.js:79
+msgid "IP addresses"
+msgstr "IP-адреси"
+
+#: view/mh7601/activity.js:83
+msgid "MH7601 activity: %s"
+msgstr "MH7601 активність: %s"
+
+#: view/mh7601/activity.js:83
+msgid "all devices"
+msgstr "усі пристрої"
+
+#: view/mh7601/activity.js:83
+#: view/mh7601/log.js:194
+msgid "filter \"%s\""
+msgstr "фільтр \"%s\""
+
+#: view/mh7601/activity.js:91
+#: view/mh7601/log.js:210
+msgid "Copied to clipboard."
+msgstr "Скопійовано в буфер обміну."
+
+#: view/mh7601/activity.js:98
+msgid "Delete all collected activity data?"
+msgstr "Видалити всі зібрані дані активності?"
+
+#: view/mh7601/activity.js:110
+#: menu.d/luci-app-mh7601.json:admin/activity
+msgid "Activity"
+msgstr "Активність"
+
+#: view/mh7601/activity.js:111
+msgid "Which domains devices of the home network query and which IP addresses they connect to. The data is kept only in router memory (lost after a reboot) and no longer than the set time. Note: this tracks the activity of all users of the network. Devices with encrypted DNS (DoH, Private DNS) do not appear in the domain list, but their connections are visible in the IP list."
+msgstr "Які домени запитують і з якими IP-адресами з'єднуються пристрої домашньої мережі. Дані зберігаються лише в пам'яті роутера (зникають після перезавантаження) і не довше заданого часу. Увага: це облік активності всіх користувачів мережі. Пристрої з шифрованим DNS (DoH, Private DNS) не потрапляють у список доменів, але їхні з'єднання видно в списку IP."
+
+#: view/mh7601/activity.js:115
+#: menu.d/luci-app-mh7601.json:admin/settings
+msgid "Settings"
+msgstr "Налаштування"
+
+#: view/mh7601/activity.js:117
+msgid "Collect activity data"
+msgstr "Збирати дані активності"
+
+#: view/mh7601/activity.js:119
+msgid "Keep for"
+msgstr "Зберігати"
+
+#: view/mh7601/activity.js:120
+#: view/mh7601/system.js:328
+msgid "1 hour"
+msgstr "1 годину"
+
+#: view/mh7601/activity.js:120
+msgid "6 hours"
+msgstr "6 годин"
+
+#: view/mh7601/activity.js:120
+#: view/mh7601/system.js:328
+msgid "24 hours"
+msgstr "24 години"
+
+#: view/mh7601/activity.js:120
+#: view/mh7601/log.js:311
+msgid "3 days"
+msgstr "3 дні"
+
+#: view/mh7601/activity.js:125
+msgid "All devices"
+msgstr "Усі пристрої"
+
+#: view/mh7601/activity.js:126
+#: view/mh7601/clients.js:137
+#: view/mh7601/clients.js:176
+msgid "no name"
+msgstr "без імені"
+
+#: view/mh7601/activity.js:130
+msgid "Data"
+msgstr "Дані"
+
+#: view/mh7601/activity.js:131
+msgid "Last processed: %s. Records: domains %s, IP %s. Updated once a minute."
+msgstr "Остання обробка: %s. Записів: доменів %s, IP %s. Оновлюється раз на хвилину."
+
+#: view/mh7601/activity.js:132
+msgid "Collection is enabled, the first data will appear within a minute."
+msgstr "Збір увімкнено, перші дані з'являться протягом хвилини."
+
+#: view/mh7601/activity.js:133
+msgid "Collection is disabled."
+msgstr "Збір вимкнено."
+
+#: view/mh7601/activity.js:140
+msgid "Search"
+msgstr "Пошук"
+
+#: view/mh7601/activity.js:142
+msgid "domain, IP or port"
+msgstr "домен, IP або порт"
+
+#: view/mh7601/activity.js:145
+msgid "Refresh"
+msgstr "Оновити"
+
+#: view/mh7601/activity.js:146
+#: view/mh7601/log.js:281
+msgid "Copy"
+msgstr "Копіювати"
+
+#: view/mh7601/activity.js:147
+msgid "Clear data"
+msgstr "Очистити дані"
+
+#: view/mh7601/clients.js:31
+#: view/mh7601/mesh.js:41
+msgid "cable"
+msgstr "кабель"
+
+#: view/mh7601/clients.js:31
+#: view/mh7601/mesh.js:34
+#: view/mh7601/overview.js:99
+msgid "(guest)"
+msgstr "(гість)"
+
+#: view/mh7601/clients.js:56
+msgid "Block internet for %s? The device stays connected to the network but cannot reach the internet. Already open connections are cut."
+msgstr "Заблокувати інтернет для %s? Пристрій лишиться в мережі, але не матиме доступу до інтернету. Відкриті з'єднання буде розірвано."
+
+#: view/mh7601/clients.js:59
+#: view/mh7601/mesh.js:68
+#: view/mh7601/mesh.js:89
+#: view/mh7601/mesh.js:212
+#: view/mh7601/system.js:116
+#: view/mh7601/system.js:370
+#: view/mh7601/system.js:418
+#: view/mh7601/system.js:446
+#: view/mh7601/system.js:472
+#: view/mh7601/system.js:497
+#: view/mh7601/system.js:541
+msgid "error"
+msgstr "помилка"
+
+#: view/mh7601/clients.js:65
+#: view/mh7601/mesh.js:71
+#: view/mh7601/mesh.js:92
+#: view/mh7601/mesh.js:217
+#: view/mh7601/system.js:380
+#: view/mh7601/system.js:420
+#: view/mh7601/system.js:449
+#: view/mh7601/system.js:475
+#: view/mh7601/system.js:502
+#: view/mh7601/system.js:547
+msgid "Failed: %s"
+msgstr "Не вдалося: %s"
+
+#: view/mh7601/clients.js:72
+msgid "internet blocked"
+msgstr "інтернет заблоковано"
+
+#: view/mh7601/clients.js:73
+#: view/mh7601/clients.js:180
+msgid "Unblock"
+msgstr "Розблокувати"
+
+#: view/mh7601/clients.js:74
+msgid "Block"
+msgstr "Заблокувати"
+
+#: view/mh7601/clients.js:81
+msgid "excellent"
+msgstr "відмінний"
+
+#: view/mh7601/clients.js:81
+msgid "good"
+msgstr "добрий"
+
+#: view/mh7601/clients.js:82
+msgid "fair"
+msgstr "задовільний"
+
+#: view/mh7601/clients.js:82
+msgid "weak"
+msgstr "слабкий"
+
+#: view/mh7601/clients.js:93
+msgid "Reserved address"
+msgstr "Закріплена адреса"
+
+#: view/mh7601/clients.js:94
+#: view/mh7601/clients.js:117
+msgid "Reserve"
+msgstr "Закріпити"
+
+#: view/mh7601/clients.js:100
+msgid "Reserve an address"
+msgstr "Закріпити адресу"
+
+#: view/mh7601/clients.js:101
+msgid "Device %s will always get the same address from the router. It takes effect at its next connection (reconnect Wi-Fi or the cable to apply it now)."
+msgstr "Пристрій %s завжди отримуватиме від роутера ту саму адресу. Діє з наступного підключення (щоб одразу — перепідключіть Wi-Fi або кабель)."
+
+#: view/mh7601/clients.js:102
+#: view/mh7601/clients.js:205
+#: view/mh7601/overview.js:112
+#: view/mh7601/wan.js:190
+msgid "Name"
+msgstr "Ім'я"
+
+#: view/mh7601/clients.js:103
+msgid "Latin letters, digits and “-”; also used as its name in the network."
+msgstr "Латинські літери, цифри й «-»; це також його ім'я в мережі."
+
+#: view/mh7601/clients.js:106
+#: view/mh7601/system.js:362
+#: view/mh7601/system.js:538
+#: view/mh7601/system.js:558
+#: view/mh7601/wifi.js:187
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: view/mh7601/clients.js:126
+msgid "Name: Latin letters, digits and “-” only (not at the start or end)."
+msgstr "Ім'я: лише латинські літери, цифри й «-» (не на початку й не в кінці)."
+
+#: view/mh7601/clients.js:128
+#: view/mh7601/clients.js:218
+msgid "Address %s is already reserved for %s."
+msgstr "Адресу %s уже закріплено за %s."
+
+#: view/mh7601/clients.js:130
+msgid "Address %s is used now by %s. Choose another one."
+msgstr "Адресу %s зараз використовує %s. Виберіть іншу."
+
+#: view/mh7601/clients.js:140
+msgid "cable (mesh)"
+msgstr "кабель (mesh)"
+
+#: view/mh7601/clients.js:145
+msgid "active"
+msgstr "активний"
+
+#: view/mh7601/clients.js:145
+msgid "inactive"
+msgstr "неактивний"
+
+#: view/mh7601/clients.js:159
+#: view/mh7601/overview.js:173
+msgid "Connection / access point"
+msgstr "Підключення / точка доступу"
+
+#: view/mh7601/clients.js:159
+msgid "Signal"
+msgstr "Сигнал"
+
+#: view/mh7601/clients.js:159
+msgid "Speed ↓/↑"
+msgstr "Швидкість ↓/↑"
+
+#: view/mh7601/clients.js:159
+msgid "Connected"
+msgstr "Підключений"
+
+#: view/mh7601/clients.js:159
+#: view/mh7601/overview.js:173
+msgid "Transferred ↓/↑"
+msgstr "Передано ↓/↑"
+
+#: view/mh7601/clients.js:159
+msgid "Security / state"
+msgstr "Захист / стан"
+
+#: view/mh7601/clients.js:163
+msgid "Wi-Fi: %d, cable: %d. Updated every 5 seconds (satellite clients: every 30 seconds)."
+msgstr "Wi-Fi: %d, кабель: %d. Оновлюється кожні 5 секунд (клієнти сателітів: раз на 30 секунд)."
+
+#: view/mh7601/clients.js:164
+msgid "Wi-Fi: %d, cable: %d. Updated every 5 seconds."
+msgstr "Wi-Fi: %d, кабель: %d. Оновлюється кожні 5 секунд."
+
+#: view/mh7601/clients.js:166
+msgid "No connection to satellite: %s. Its clients are not shown here."
+msgstr "Немає зв'язку з сателітом: %s. Його клієнти тут не показані."
+
+#: view/mh7601/clients.js:168
+msgid "No connected devices"
+msgstr "Немає підключених пристроїв"
+
+#: view/mh7601/clients.js:171
+msgid "Blocked devices"
+msgstr "Заблоковані пристрої"
+
+#: view/mh7601/clients.js:173
+#: view/mh7601/mesh.js:110
+#: view/mh7601/overview.js:106
+#: view/mh7601/overview.js:120
+#: view/mh7601/overview.js:184
+msgid "State"
+msgstr "Стан"
+
+#: view/mh7601/clients.js:178
+msgid "connected now"
+msgstr "зараз у мережі"
+
+#: view/mh7601/clients.js:178
+msgid "not connected now"
+msgstr "зараз не в мережі"
+
+#: view/mh7601/clients.js:196
+#: view/mh7601/clients.js:199
+msgid "Reserved addresses"
+msgstr "Закріплені адреси"
+
+#: view/mh7601/clients.js:197
+msgid "In access point mode addresses are given out by the main router: reserve them on its Clients page."
+msgstr "У режимі точки доступу адреси роздає головний роутер: закріплюйте їх на його сторінці «Клієнти»."
+
+#: view/mh7601/clients.js:200
+msgid "These devices always get the same address. Changes take effect at the device’s next connection."
+msgstr "Ці пристрої завжди отримують ту саму адресу. Зміни діють з наступного підключення пристрою."
+
+#: view/mh7601/clients.js:232
+#: view/mh7601/overview.js:106
+#: view/mh7601/overview.js:176
+#: view/mh7601/overview.js:184
+#: menu.d/luci-app-mh7601.json:admin/clients
+msgid "Clients"
+msgstr "Клієнти"
+
+#: view/mh7601/clients.js:234
+msgid "↓ = from the router to the device (download), ↑ = from the device. Speed is that of the last packet (may be low when idle, this is normal). For wired devices only the IP and whether it is active are shown (traffic counters are not available for them yet)."
+msgstr "↓ = від роутера до пристрою (завантаження), ↑ = від пристрою. Швидкість — останнього пакета (у спокої буває низькою, це нормально). Для пристроїв на кабелі видно лише IP і чи активний (лічильники трафіку для них поки недоступні)."
+
+#: view/mh7601/common.js:65
+msgid "%d s"
+msgstr "%d с"
+
+#: view/mh7601/common.js:66
+msgid "%d d"
+msgstr "%d д"
+
+#: view/mh7601/common.js:66
+msgid "%d h"
+msgstr "%d год"
+
+#: view/mh7601/common.js:66
+msgid "%d min"
+msgstr "%d хв"
+
+#: view/mh7601/common.js:72
+msgid "%d s ago"
+msgstr "%d с тому"
+
+#: view/mh7601/common.js:72
+msgid "%d min ago"
+msgstr "%d хв тому"
+
+#: view/mh7601/common.js:73
+msgid "%d h ago"
+msgstr "%d год тому"
+
+#: view/mh7601/common.js:79
+msgid "%s GB"
+msgstr "%s ГБ"
+
+#: view/mh7601/common.js:80
+#: view/mh7601/log.js:44
+#: view/mh7601/log.js:307
+#: view/mh7601/log.js:307
+#: view/mh7601/log.js:307
+msgid "%s MB"
+msgstr "%s МБ"
+
+#: view/mh7601/common.js:81
+#: view/mh7601/log.js:44
+#: view/mh7601/log.js:307
+#: view/mh7601/log.js:307
+msgid "%s KB"
+msgstr "%s КБ"
+
+#: view/mh7601/common.js:81
+msgid "%s B"
+msgstr "%s Б"
+
+#: view/mh7601/common.js:87
+msgid "%s Mbit/s"
+msgstr "%s Мбіт/с"
+
+#: view/mh7601/common.js:88
+msgid "%s kbit/s"
+msgstr "%s кбіт/с"
+
+#: view/mh7601/common.js:100
+#: view/mh7601/overview.js:182
+#: view/mh7601/overview.js:182
+msgid "this router"
+msgstr "цей роутер"
+
+#: view/mh7601/common.js:119
+msgid "%s (mesh satellite)"
+msgstr "%s (сателіт mesh)"
+
+#: view/mh7601/common.js:119
+msgid "satellite"
+msgstr "сателіт"
+
+#: view/mh7601/common.js:120
+msgid "%s (main router)"
+msgstr "%s (головний роутер)"
+
+#: view/mh7601/common.js:151
+msgid "Enter an IPv4 address, for example 192.168.1.50."
+msgstr "Введіть адресу IPv4, наприклад 192.168.1.50."
+
+#: view/mh7601/common.js:154
+msgid "The address must be in the router network (%s), not the address of the router itself."
+msgstr "Адреса має бути з мережі роутера (%s) і не збігатися з адресою самого роутера."
+
+#: view/mh7601/log.js:47
+msgid "Boot #%s"
+msgstr "Завантаження #%s"
+
+#: view/mh7601/log.js:54
+msgid "<hidden>"
+msgstr "<приховано>"
+
+#: view/mh7601/log.js:80
+msgid "Current boot (#%s)"
+msgstr "Поточне завантаження (#%s)"
+
+#: view/mh7601/log.js:85
+msgid "All saved boots"
+msgstr "Усі збережені завантаження"
+
+#: view/mh7601/log.js:100
+msgid "Getting the list of satellite logs…"
+msgstr "Отримую список журналів сателіта…"
+
+#: view/mh7601/log.js:102
+#: view/mh7601/log.js:147
+msgid "no reply"
+msgstr "немає відповіді"
+
+#: view/mh7601/log.js:105
+msgid "Satellite log unavailable: %s"
+msgstr "Журнал сателіта недоступний: %s"
+
+#: view/mh7601/log.js:170
+msgid "Loading…"
+msgstr "Завантаження…"
+
+#: view/mh7601/log.js:189
+msgid "last %d lines"
+msgstr "останні %d рядків"
+
+#: view/mh7601/log.js:190
+msgid "period %s – %s"
+msgstr "період %s – %s"
+
+#: view/mh7601/log.js:190
+msgid "all lines"
+msgstr "усі рядки"
+
+#: view/mh7601/log.js:192
+msgid "MH7601 log of satellite %s"
+msgstr "MH7601 журнал сателіта %s"
+
+#: view/mh7601/log.js:192
+msgid "MH7601 log"
+msgstr "MH7601 журнал"
+
+#: view/mh7601/log.js:193
+msgid "all boots"
+msgstr "усі завантаження"
+
+#: view/mh7601/log.js:193
+msgid "boot #%s"
+msgstr "завантаження #%s"
+
+#: view/mh7601/log.js:194
+msgid "errors/warnings only"
+msgstr "лише помилки/попередження"
+
+#: view/mh7601/log.js:195
+msgid "lines: %d"
+msgstr "рядків: %d"
+
+#: view/mh7601/log.js:196
+msgid "firmware %s"
+msgstr "прошивка %s"
+
+#: view/mh7601/log.js:196
+msgid "router time %s"
+msgstr "час роутера %s"
+
+#: view/mh7601/log.js:197
+msgid "uptime %d min"
+msgstr "uptime %d хв"
+
+#: view/mh7601/log.js:198
+msgid "NTP OK"
+msgstr "NTP ок"
+
+#: view/mh7601/log.js:198
+msgid "NTP not synchronized (time may lag)"
+msgstr "NTP не синхронізовано (час може відставати)"
+
+#: view/mh7601/log.js:201
+msgid "Lines: %d, size %s"
+msgstr "Рядків: %d, розмір %s"
+
+#: view/mh7601/log.js:203
+msgid "Error reading the log: %s"
+msgstr "Помилка читання журналу: %s"
+
+#: view/mh7601/log.js:240
+msgid "This router"
+msgstr "Цей роутер"
+
+#: view/mh7601/log.js:242
+msgid "Satellite %s (%s)"
+msgstr "Сателіт %s (%s)"
+
+#: view/mh7601/log.js:259
+msgid "View and copy"
+msgstr "Перегляд і копіювання"
+
+#: view/mh7601/log.js:260
+#: view/mh7601/mesh.js:110
+#: view/mh7601/overview.js:110
+#: view/mh7601/system.js:282
+msgid "Router"
+msgstr "Роутер"
+
+#: view/mh7601/log.js:262
+msgid "The satellite log is fetched from it on request (not stored in the flash of this router)."
+msgstr "Журнал сателіта забирається з нього на запит (у flash цього роутера не зберігається)."
+
+#: view/mh7601/log.js:263
+msgid "Boot"
+msgstr "Завантаження"
+
+#: view/mh7601/log.js:264
+msgid "Each router reboot = a separate log."
+msgstr "Кожне перезавантаження роутера = окремий журнал."
+
+#: view/mh7601/log.js:265
+msgid "What to show"
+msgstr "Що показати"
+
+#: view/mh7601/log.js:266
+msgid "everything"
+msgstr "усе"
+
+#: view/mh7601/log.js:266
+msgid "last lines"
+msgstr "останні рядки"
+
+#: view/mh7601/log.js:266
+msgid "for a period"
+msgstr "за період"
+
+#: view/mh7601/log.js:268
+msgid "Number of lines"
+msgstr "Кількість рядків"
+
+#: view/mh7601/log.js:269
+msgid "Period"
+msgstr "Період"
+
+#: view/mh7601/log.js:272
+msgid "By router time. After a reboot without internet the router clock may lag (up to the save interval + reboot time) until NTP corrects it: look for the line “NTP: time corrected”."
+msgstr "За часом роутера. Після перезавантаження без інтернету годинник роутера може відставати (до інтервалу збереження + час перезавантаження), поки NTP не виправить його: шукайте рядок «NTP: time corrected»."
+
+#: view/mh7601/log.js:274
+msgid "Filter"
+msgstr "Фільтр"
+
+#: view/mh7601/log.js:274
+msgid "for example pppd, wifi, led-status"
+msgstr "наприклад pppd, wifi, led-status"
+
+#: view/mh7601/log.js:276
+msgid "errors and warnings only"
+msgstr "лише помилки й попередження"
+
+#: view/mh7601/log.js:277
+msgid "hide MAC addresses and external IPs"
+msgstr "приховати MAC-адреси і зовнішні IP"
+
+#: view/mh7601/log.js:278
+msgid "The PPPoE login and password are always hidden."
+msgstr "Логін і пароль PPPoE приховуються завжди."
+
+#: view/mh7601/log.js:280
+msgid "Show"
+msgstr "Показати"
+
+#: view/mh7601/log.js:282
+msgid "Download file"
+msgstr "Завантажити файл"
+
+#: view/mh7601/log.js:290
+#: menu.d/luci-app-mh7601.json:admin/log
+msgid "Log"
+msgstr "Журнал"
+
+#: view/mh7601/log.js:291
+msgid "The router log is stored in flash and survives reboots. To send the log for diagnostics, choose what to show, press “Show” and “Copy”."
+msgstr "Журнал роутера зберігається у flash і переживає перезавантаження. Щоб надіслати журнал для діагностики, виберіть, що показати, натисніть «Показати» і «Копіювати»."
+
+#: view/mh7601/log.js:293
+msgid "Storage"
+msgstr "Збереження"
+
+#: view/mh7601/log.js:296
+msgid "Store the log in flash"
+msgstr "Зберігати журнал у flash"
+
+#: view/mh7601/log.js:300
+msgid "How often to save"
+msgstr "Як часто зберігати"
+
+#: view/mh7601/log.js:301
+msgid "Also always on reboot. Less often = fewer flash writes, but more is lost on a sudden power loss."
+msgstr "Також завжди при перезавантаженні. Рідше = менше записів у flash, але при раптовому вимкненні живлення втрачається більше."
+
+#: view/mh7601/log.js:303
+msgid "every minute"
+msgstr "щохвилини"
+
+#: view/mh7601/log.js:303
+#: view/mh7601/log.js:303
+#: view/mh7601/log.js:303
+msgid "every %d min"
+msgstr "кожні %d хв"
+
+#: view/mh7601/log.js:306
+msgid "Maximum size of all logs"
+msgstr "Найбільший розмір усіх журналів"
+
+#: view/mh7601/log.js:310
+msgid "Keep no longer than"
+msgstr "Зберігати не довше"
+
+#: view/mh7601/log.js:311
+#: view/mh7601/system.js:328
+msgid "7 days"
+msgstr "7 днів"
+
+#: view/mh7601/log.js:311
+msgid "14 days"
+msgstr "14 днів"
+
+#: view/mh7601/log.js:311
+msgid "30 days"
+msgstr "30 днів"
+
+#: view/mh7601/log.js:311
+msgid "no time limit"
+msgstr "без обмеження за часом"
+
+#: view/mh7601/mesh.js:23
+msgid "booting"
+msgstr "завантаження"
+
+#: view/mh7601/mesh.js:23
+#: view/mh7601/overview.js:19
+#: view/mh7601/system.js:76
+msgid "Wi-Fi error"
+msgstr "Помилка Wi-Fi"
+
+#: view/mh7601/mesh.js:23
+msgid "no connection to the main router"
+msgstr "немає зв'язку з головним"
+
+#: view/mh7601/mesh.js:24
+msgid "no internet"
+msgstr "немає інтернету"
+
+#: view/mh7601/mesh.js:24
+msgid "internet OK"
+msgstr "інтернет працює"
+
+#: view/mh7601/mesh.js:24
+msgid "color preview"
+msgstr "перегляд кольору"
+
+#: view/mh7601/mesh.js:31
+msgid "up %s"
+msgstr "працює %s"
+
+#: view/mh7601/mesh.js:32
+msgid "load %s"
+msgstr "навантаження %s"
+
+#: view/mh7601/mesh.js:32
+msgid "memory %d%%"
+msgstr "пам'ять %d%%"
+
+#: view/mh7601/mesh.js:33
+msgid "LED: %s"
+msgstr "індикатор: %s"
+
+#: view/mh7601/mesh.js:34
+msgid "off"
+msgstr "вимк."
+
+#: view/mh7601/mesh.js:43
+msgid "switching to cable"
+msgstr "перемикається на кабель"
+
+#: view/mh7601/mesh.js:44
+msgid "switching to Wi-Fi"
+msgstr "перемикається на Wi-Fi"
+
+#: view/mh7601/mesh.js:44
+msgid "main router is checking EasyMesh (~3 min)"
+msgstr "головний перевіряє EasyMesh (~3 хв)"
+
+#: view/mh7601/mesh.js:49
+msgid "no reply yet"
+msgstr "ще не відповідав"
+
+#: view/mh7601/mesh.js:55
+msgid "Found, waiting for “Add”"
+msgstr "Знайдено, чекає на «Додати»"
+
+#: view/mh7601/mesh.js:56
+#: view/mh7601/system.js:542
+msgid "Switching…"
+msgstr "Перемикається…"
+
+#: view/mh7601/mesh.js:56
+msgid "Being added (switching to access point mode)"
+msgstr "Додається (перемикається в режим точки доступу)"
+
+#: view/mh7601/mesh.js:57
+msgid "Working"
+msgstr "Працює"
+
+#: view/mh7601/mesh.js:57
+msgid "No connection"
+msgstr "Немає зв'язку"
+
+#: view/mh7601/mesh.js:69
+msgid "Added: the satellite will get address %s and switch within ~1 min (its Wi-Fi will restart)."
+msgstr "Додано: сателіт отримає адресу %s і перемкнеться протягом ~1 хв (Wi-Fi на ньому перезапуститься)."
+
+#: view/mh7601/mesh.js:77
+msgid "Switch %s to Wi-Fi backhaul (experimental)?"
+msgstr "Перевести %s на Wi-Fi бекхол (експериментально)?"
+
+#: view/mh7601/mesh.js:78
+msgid "This router will enable EasyMesh: Wi-Fi here will drop twice for about 20 seconds, then ~3 minutes of checking the network name and password. If they change, the router restores the settings itself and reboots (~5 minutes without internet). The 5 GHz guest network on this router becomes unavailable (the backhaul takes its channel)."
+msgstr "Цей роутер увімкне EasyMesh: Wi-Fi тут двічі зникне приблизно на 20 секунд, потім ~3 хвилини перевірки назви й пароля мережі. Якщо вони зміняться, роутер сам відновить налаштування і перезавантажиться (~5 хвилин без інтернету). Гостьова мережа 5 ГГц на цьому роутері стане недоступною (її канал займе бекхол)."
+
+#: view/mh7601/mesh.js:81
+msgid "After the check the satellite reboots and connects to this router over Wi-Fi (its WAN port leaves the network)."
+msgstr "Після перевірки сателіт перезавантажиться і підключиться до цього роутера по Wi-Fi (його порт WAN вийде з мережі)."
+
+#: view/mh7601/mesh.js:82
+msgid "If there is no connection within 5 minutes after start or its Wi-Fi changes, the satellite returns to cable by itself."
+msgstr "Якщо за 5 хвилин після старту зв'язку не буде або його Wi-Fi зміниться, сателіт сам повернеться на кабель."
+
+#: view/mh7601/mesh.js:83
+msgid "While the Wi-Fi backhaul works, changes on the Wi-Fi page are disabled."
+msgstr "Поки працює Wi-Fi бекхол, зміни на сторінці Wi-Fi вимкнені."
+
+#: view/mh7601/mesh.js:84
+msgid "After the “Wi-Fi” status the cable can be unplugged."
+msgstr "Після статусу «Wi-Fi» кабель можна від'єднати."
+
+#: view/mh7601/mesh.js:85
+msgid "Return %s to cable backhaul?"
+msgstr "Повернути %s на кабельний бекхол?"
+
+#: view/mh7601/mesh.js:85
+msgid "FIRST connect the cable: LAN of this router → WAN of the satellite. The satellite will reboot."
+msgstr "СПЕРШУ підключіть кабель: LAN цього роутера → WAN сателіта. Сателіт перезавантажиться."
+
+#: view/mh7601/mesh.js:90
+msgid "Wi-Fi of this router will restart twice (~20 s), then ~3 min of checking."
+msgstr "Wi-Fi цього роутера двічі перезапуститься (~20 с), далі ~3 хв перевірки."
+
+#: view/mh7601/mesh.js:91
+msgid "Then the satellite switches and reboots (2–3 min)."
+msgstr "Потім сателіт перемкнеться і перезавантажиться (2–3 хв)."
+
+#: view/mh7601/mesh.js:96
+msgid "Forget %s?"
+msgstr "Забути %s?"
+
+#: view/mh7601/mesh.js:97
+msgid "The satellite stays in access point mode, but stops receiving Wi-Fi changes and disappears from the list. To make it a normal router again: disconnect it from the main router and switch the mode in its panel."
+msgstr "Сателіт лишиться в режимі точки доступу, але перестане отримувати зміни Wi-Fi і зникне зі списку. Щоб він знову став звичайним роутером: від'єднайте його від головного і перемкніть режим у його панелі."
+
+#: view/mh7601/mesh.js:110
+msgid "Address"
+msgstr "Адреса"
+
+#: view/mh7601/mesh.js:110
+msgid "Backhaul"
+msgstr "Бекхол"
+
+#: view/mh7601/mesh.js:110
+msgid "Wi-Fi clients"
+msgstr "Клієнти Wi-Fi"
+
+#: view/mh7601/mesh.js:110
+msgid "Satellite status"
+msgstr "Стан сателіта"
+
+#: view/mh7601/mesh.js:110
+msgid "Last contact"
+msgstr "Останній зв'язок"
+
+#: view/mh7601/mesh.js:119
+msgid "panel"
+msgstr "панель"
+
+#: view/mh7601/mesh.js:120
+msgid "%s (temporary)"
+msgstr "%s (тимчасова)"
+
+#: view/mh7601/mesh.js:127
+msgid "Add as access point"
+msgstr "Додати як точку доступу"
+
+#: view/mh7601/mesh.js:130
+msgid "Backhaul: cable"
+msgstr "Бекхол: кабель"
+
+#: view/mh7601/mesh.js:130
+msgid "Backhaul: Wi-Fi"
+msgstr "Бекхол: Wi-Fi"
+
+#: view/mh7601/mesh.js:132
+msgid "Forget"
+msgstr "Забути"
+
+#: view/mh7601/mesh.js:139
+msgid "No satellites yet. Connect a new router (after ./deploy.sh new) with a cable: LAN port of this router → WAN port of the new one. It will appear here in ~1 min."
+msgstr "Сателітів поки немає. Підключіть новий роутер (після ./deploy.sh new) кабелем: LAN-порт цього роутера → WAN-порт нового. Через ~1 хв він з'явиться тут."
+
+#: view/mh7601/mesh.js:147
+msgid "signal %s dBm"
+msgstr "сигнал %s dBm"
+
+#: view/mh7601/mesh.js:148
+#: view/mh7601/wifi.js:64
+msgid "channel %s"
+msgstr "канал %s"
+
+#: view/mh7601/mesh.js:149
+msgid "cable (WAN port)"
+msgstr "кабель (порт WAN)"
+
+#: view/mh7601/mesh.js:149
+msgid "none"
+msgstr "немає"
+
+#: view/mh7601/mesh.js:151
+msgid "This router works as an access point (satellite). Mesh is managed on the main router (the gateway of this network), page MH7601 → Mesh."
+msgstr "Цей роутер працює як точка доступу (сателіт). Керування mesh: на головному роутері (шлюз цієї мережі), сторінка MH7601 → Mesh."
+
+#: view/mh7601/mesh.js:152
+msgid "This router works as an access point (satellite). Mesh is managed on the main router, page MH7601 → Mesh."
+msgstr "Цей роутер працює як точка доступу (сателіт). Керування mesh: на головному роутері, сторінка MH7601 → Mesh."
+
+#: view/mh7601/mesh.js:153
+msgid "Connection to the main router (backhaul):"
+msgstr "Зв'язок з головним (бекхол):"
+
+#: view/mh7601/mesh.js:154
+msgid "switch not confirmed yet"
+msgstr "перехід ще не підтверджено"
+
+#: view/mh7601/mesh.js:167
+msgid "A satellite is another MH7601 with our firmware, connected to this router with a cable. It serves the same Wi-Fi network (name and password are synchronized automatically) and takes addresses and internet from here."
+msgstr "Сателіт = ще один MH7601 з нашою прошивкою, підключений кабелем до цього роутера. Він роздає ту саму мережу Wi-Fi (назва і пароль синхронізуються автоматично), а адреси й інтернет бере звідси."
+
+#: view/mh7601/mesh.js:169
+msgid "How to add: cable from the <strong>LAN port of this router</strong> to the <strong>WAN port of the new one</strong>, wait ~1 min, press “Add as access point”. At the end the satellite LED shows the same as here."
+msgstr "Як додати: кабель від <strong>LAN-порту цього роутера</strong> у <strong>WAN-порт нового</strong>, зачекайте ~1 хв, натисніть «Додати як точку доступу». Наприкінці індикатор сателіта світиться так само, як тут."
+
+#: view/mh7601/mesh.js:181
+msgid "Wi-Fi backhaul (experimental)"
+msgstr "Wi-Fi бекхол (експериментально)"
+
+#: view/mh7601/mesh.js:183
+msgid "Satellites over Wi-Fi"
+msgstr "Сателіти через Wi-Fi"
+
+#: view/mh7601/mesh.js:188
+msgid "Allow connecting satellites without a cable"
+msgstr "Дозволити підключення сателітів без кабелю"
+
+#: view/mh7601/mesh.js:191
+msgid "To turn it off, first return all satellites to cable (button “Backhaul: cable”)."
+msgstr "Щоб вимкнути, спершу поверніть усі сателіти на кабель (кнопка «Бекхол: кабель»)."
+
+#: view/mh7601/mesh.js:192
+msgid "Uses the Broadcom EasyMesh stack of the vendor firmware. Works with one satellite, but it is an experiment: every switch costs several minutes without Wi-Fi, a failure is rolled back automatically with reboots. While it is active the Wi-Fi page is view-only and the 5 GHz guest network is unavailable. When enabled, a “Backhaul: Wi-Fi” button appears next to each satellite. Details: user guide, “Wireless mesh”."
+msgstr "Використовує стек Broadcom EasyMesh із заводської прошивки. Працює з одним сателітом, але це експеримент: кожне перемикання — кілька хвилин без Wi-Fi, у разі збою налаштування відкочуються автоматично з перезавантаженнями. Поки він активний, сторінка Wi-Fi лише для перегляду, а гостьова мережа 5 ГГц недоступна. Після ввімкнення біля кожного сателіта з'явиться кнопка «Бекхол: Wi-Fi». Докладніше: посібник користувача, «Бездротовий mesh»."
+
+#: view/mh7601/mesh.js:204
+msgid "Enable the experimental Wi-Fi backhaul?"
+msgstr "Увімкнути експериментальний Wi-Fi бекхол?"
+
+#: view/mh7601/mesh.js:204
+msgid "Nothing changes yet: a “Backhaul: Wi-Fi” button appears next to each satellite. Possible problems: several minutes without Wi-Fi during a switch, automatic rollback with reboots, slower satellite (one 5 GHz radio carries both the backhaul and the clients). Tested only with one satellite."
+msgstr "Поки що нічого не зміниться: біля кожного сателіта з'явиться кнопка «Бекхол: Wi-Fi». Можливі проблеми: кілька хвилин без Wi-Fi під час перемикання, автоматичний відкат із перезавантаженнями, повільніший сателіт (одне радіо 5 ГГц несе і бекхол, і клієнтів). Перевірено лише з одним сателітом."
+
+#: view/mh7601/mesh.js:207
+msgid "Disable the experimental Wi-Fi backhaul?"
+msgstr "Вимкнути експериментальний Wi-Fi бекхол?"
+
+#: view/mh7601/mesh.js:208
+msgid "This router still runs EasyMesh: it will restore its Wi-Fi settings from before EasyMesh and reboot (~5–7 minutes without Wi-Fi and internet, sometimes two reboots)."
+msgstr "На цьому роутері ще працює EasyMesh: він відновить налаштування Wi-Fi, які були до EasyMesh, і перезавантажиться (~5–7 хвилин без Wi-Fi та інтернету, іноді два перезавантаження)."
+
+#: view/mh7601/mesh.js:213
+msgid "Restore started: the router will reboot in a few minutes. Open the panel again in ~7 minutes."
+msgstr "Відновлення запущено: за кілька хвилин роутер перезавантажиться. Відкрийте панель знову приблизно через 7 хвилин."
+
+#: view/mh7601/overview.js:18
+#: view/mh7601/system.js:77
+msgid "Booting"
+msgstr "Завантаження"
+
+#: view/mh7601/overview.js:20
+#: view/mh7601/system.js:75
+msgid "No WAN connection"
+msgstr "Немає з'єднання WAN"
+
+#: view/mh7601/overview.js:21
+#: view/mh7601/system.js:74
+msgid "WAN up, no internet"
+msgstr "WAN є, інтернету немає"
+
+#: view/mh7601/overview.js:22
+#: view/mh7601/system.js:73
+msgid "Internet OK"
+msgstr "Інтернет працює"
+
+#: view/mh7601/overview.js:23
+msgid "Color preview"
+msgstr "Попередній перегляд кольору"
+
+#: view/mh7601/overview.js:26
+#: view/mh7601/system.js:48
+msgid "Main router"
+msgstr "Головний роутер"
+
+#: view/mh7601/overview.js:26
+#: view/mh7601/overview.js:184
+msgid "Access point"
+msgstr "Точка доступу"
+
+#: view/mh7601/overview.js:27
+msgid "Static IP"
+msgstr "Статична IP"
+
+#: view/mh7601/overview.js:51
+msgid "processor %s °C"
+msgstr "процесор %s °C"
+
+#: view/mh7601/overview.js:57
+msgid "measuring…"
+msgstr "вимірюється…"
+
+#: view/mh7601/overview.js:68
+msgid "synchronized (NTP)"
+msgstr "синхронізовано (NTP)"
+
+#: view/mh7601/overview.js:69
+msgid "not synchronized: time may lag"
+msgstr "не синхронізовано: час може відставати"
+
+#: view/mh7601/overview.js:70
+msgid "not synchronized since boot yet (without internet the time may lag)"
+msgstr "ще не синхронізовано з моменту запуску (без інтернету час може відставати)"
+
+#: view/mh7601/overview.js:93
+msgid "unknown"
+msgstr "невідомо"
+
+#: view/mh7601/overview.js:94
+#: view/mh7601/wan.js:22
+msgid "cable not connected"
+msgstr "кабель не підключено"
+
+#: view/mh7601/overview.js:95
+#: view/mh7601/wan.js:24
+msgid "connected"
+msgstr "підключено"
+
+#: view/mh7601/overview.js:95
+#: view/mh7601/wan.js:23
+msgid "cable connected, no connection"
+msgstr "кабель є, з'єднання немає"
+
+#: view/mh7601/overview.js:100
+msgid "enabled"
+msgstr "увімкнено"
+
+#: view/mh7601/overview.js:100
+#: view/mh7601/overview.js:196
+#: view/mh7601/system.js:71
+#: view/mh7601/wifi.js:63
+msgid "disabled"
+msgstr "вимкнено"
+
+#: view/mh7601/overview.js:106
+msgid "Band"
+msgstr "Діапазон"
+
+#: view/mh7601/overview.js:106
+#: view/mh7601/wifi.js:167
+msgid "Channel"
+msgstr "Канал"
+
+#: view/mh7601/overview.js:111
+msgid "Mode"
+msgstr "Режим"
+
+#: view/mh7601/overview.js:113
+#: view/mh7601/system.js:162
+msgid "LED"
+msgstr "Індикатор"
+
+#: view/mh7601/overview.js:114
+msgid "Firmware"
+msgstr "Прошивка"
+
+#: view/mh7601/overview.js:114
+msgid "%s / kernel %s"
+msgstr "%s / ядро %s"
+
+#: view/mh7601/overview.js:115
+#: view/mh7601/overview.js:184
+msgid "Uptime"
+msgstr "Час роботи"
+
+#: view/mh7601/overview.js:116
+msgid "Temperature"
+msgstr "Температура"
+
+#: view/mh7601/overview.js:118
+#: view/mh7601/wan.js:42
+#: view/mh7601/wan.js:46
+msgid "Internet (WAN)"
+msgstr "Інтернет (WAN)"
+
+#: view/mh7601/overview.js:119
+#: view/mh7601/wan.js:57
+msgid "Connection type"
+msgstr "Тип підключення"
+
+#: view/mh7601/overview.js:121
+#: view/mh7601/wan.js:81
+msgid "IP address"
+msgstr "IP-адреса"
+
+#: view/mh7601/overview.js:122
+#: view/mh7601/wan.js:94
+msgid "Gateway"
+msgstr "Шлюз"
+
+#: view/mh7601/overview.js:124
+msgid "Connected for"
+msgstr "Час з'єднання"
+
+#: view/mh7601/overview.js:128
+msgid "Resources"
+msgstr "Ресурси"
+
+#: view/mh7601/overview.js:129
+msgid "CPU"
+msgstr "Процесор"
+
+#: view/mh7601/overview.js:130
+msgid "Memory"
+msgstr "Пам'ять"
+
+#: view/mh7601/overview.js:131
+msgid "%s used of %s"
+msgstr "використано %s з %s"
+
+#: view/mh7601/overview.js:132
+msgid "Flash (settings, log)"
+msgstr "Flash (налаштування, журнал)"
+
+#: view/mh7601/overview.js:133
+#: view/mh7601/overview.js:134
+#: view/mh7601/overview.js:135
+msgid "%s of %s"
+msgstr "%s з %s"
+
+#: view/mh7601/overview.js:134
+msgid "RAM disk /tmp"
+msgstr "RAM-диск /tmp"
+
+#: view/mh7601/overview.js:135
+msgid "Active connections"
+msgstr "Активні з'єднання"
+
+#: view/mh7601/overview.js:136
+msgid "WAN traffic since connected"
+msgstr "Трафік WAN з моменту підключення"
+
+#: view/mh7601/overview.js:137
+msgid "WAN speed now"
+msgstr "Швидкість WAN зараз"
+
+#: view/mh7601/overview.js:138
+#: view/mh7601/system.js:205
+msgid "Router time"
+msgstr "Час роутера"
+
+#: view/mh7601/overview.js:144
+msgid "load %s (cores: %s)"
+msgstr "навантаження %s (ядер: %s)"
+
+#: view/mh7601/overview.js:146
+msgid "%s%% busy, load %s"
+msgstr "зайнято %s%%, навантаження %s"
+
+#: view/mh7601/overview.js:177
+msgid "Wi-Fi: %d, cable: %d."
+msgstr "Wi-Fi: %d, кабель: %d."
+
+#: view/mh7601/overview.js:178
+msgid "All clients →"
+msgstr "Усі клієнти →"
+
+#: view/mh7601/overview.js:179
+msgid "Most traffic over Wi-Fi (since connected):"
+msgstr "Найбільше трафіку через Wi-Fi (від підключення):"
+
+#: view/mh7601/overview.js:186
+msgid "Access points"
+msgstr "Точки доступу"
+
+#: view/mh7601/overview.js:188
+msgid "Mesh settings →"
+msgstr "Налаштування mesh →"
+
+#: view/mh7601/overview.js:200
+msgid "working"
+msgstr "працює"
+
+#: view/mh7601/overview.js:200
+msgid "no connection"
+msgstr "немає зв'язку"
+
+#: view/mh7601/overview.js:230
+msgid "MH7601: overview"
+msgstr "MH7601: огляд"
+
+#: view/mh7601/overview.js:232
+msgid "Operating mode change is waiting for confirmation."
+msgstr "Зміна режиму роботи очікує підтвердження."
+
+#: view/mh7601/overview.js:233
+msgid "Without confirmation the router will return to the previous mode in %d s."
+msgstr "Без підтвердження через %d с роутер повернеться до попереднього режиму."
+
+#: view/mh7601/overview.js:234
+msgid "Confirm on the “Settings” page"
+msgstr "Підтвердити на сторінці «Налаштування»"
+
+#: view/mh7601/system.js:48
+msgid "Access point (satellite)"
+msgstr "Точка доступу (сателіт)"
+
+#: view/mh7601/system.js:52
+msgid "Mode “%s” applied but not confirmed."
+msgstr "Режим «%s» застосовано, але не підтверджено."
+
+#: view/mh7601/system.js:53
+msgid "Without confirmation the router will return to the previous mode by itself in %d s."
+msgstr "Без підтвердження роутер сам повернеться до попереднього режиму через %d с."
+
+#: view/mh7601/system.js:56
+#: view/mh7601/system.js:392
+msgid "Confirm"
+msgstr "Підтвердити"
+
+#: view/mh7601/system.js:59
+msgid "Mode rollback"
+msgstr "Відкат режиму"
+
+#: view/mh7601/system.js:59
+msgid "Restoring the previous settings. The page may become unavailable at this address; open the address of the previous mode."
+msgstr "Повертаю попередні налаштування. Сторінка може стати недоступною за цією адресою; відкрийте адресу попереднього режиму."
+
+#: view/mh7601/system.js:62
+msgid "Cancel (rollback)"
+msgstr "Скасувати (відкат)"
+
+#: view/mh7601/system.js:68
+msgid "white"
+msgstr "білий"
+
+#: view/mh7601/system.js:68
+msgid "red"
+msgstr "червоний"
+
+#: view/mh7601/system.js:68
+msgid "amber"
+msgstr "бурштиновий"
+
+#: view/mh7601/system.js:68
+msgid "yellow"
+msgstr "жовтий"
+
+#: view/mh7601/system.js:69
+msgid "green"
+msgstr "зелений"
+
+#: view/mh7601/system.js:69
+msgid "blue"
+msgstr "синій"
+
+#: view/mh7601/system.js:69
+msgid "cyan"
+msgstr "блакитний"
+
+#: view/mh7601/system.js:69
+msgid "purple"
+msgstr "фіолетовий"
+
+#: view/mh7601/system.js:71
+msgid "steady"
+msgstr "світить"
+
+#: view/mh7601/system.js:71
+msgid "blinking"
+msgstr "блимає"
+
+#: view/mh7601/system.js:71
+msgid "blinking fast"
+msgstr "блимає швидко"
+
+#: view/mh7601/system.js:80
+msgid "UTC (no daylight saving time)"
+msgstr "UTC (без переходу на літній час)"
+
+#: view/mh7601/system.js:80
+msgid "Kyiv"
+msgstr "Київ"
+
+#: view/mh7601/system.js:92
+msgid "(behind/ahead of this device by %d min)"
+msgstr "(відстає/поспішає на %d хв від цього пристрою)"
+
+#: view/mh7601/system.js:116
+msgid "Could not show: %s"
+msgstr "Не вдалося показати: %s"
+
+#: view/mh7601/system.js:119
+msgid "Show for 5 s"
+msgstr "Показати 5 с"
+
+#: view/mh7601/system.js:163
+msgid "LED color and mode for each router state. “Show for 5 s” turns the selection on immediately, without saving; then the LED returns to the current state."
+msgstr "Колір і режим індикатора для кожного стану роутера. «Показати 5 с» вмикає вибране одразу, без збереження; потім індикатор повертається до поточного стану."
+
+#: view/mh7601/system.js:172
+msgid "Same as on the main router"
+msgstr "Як на головному роутері"
+
+#: view/mh7601/system.js:173
+msgid "Brightness and colors are taken from the main router (updated within ~30 s after changes there). Uncheck to configure the LED of this router separately."
+msgstr "Яскравість і кольори беруться з головного роутера (оновлюються протягом ~30 с після змін там). Зніміть галочку, щоб налаштувати індикатор цього роутера окремо."
+
+#: view/mh7601/system.js:179
+msgid "Brightness"
+msgstr "Яскравість"
+
+#: view/mh7601/system.js:181
+msgid "normal"
+msgstr "звичайна"
+
+#: view/mh7601/system.js:182
+msgid "dimmed"
+msgstr "приглушена"
+
+#: view/mh7601/system.js:183
+msgid "off (LED does not light)"
+msgstr "вимкнено (індикатор не світить)"
+
+#: view/mh7601/system.js:193
+msgid "active now"
+msgstr "зараз активний"
+
+#: view/mh7601/system.js:197
+msgid "Time"
+msgstr "Час"
+
+#: view/mh7601/system.js:198
+msgid "Without internet the router clock is not synchronized (there is no battery): after each reboot without WAN you can take the time from this device."
+msgstr "Без інтернету годинник роутера не синхронізується (немає батарейки): після кожного перезавантаження без WAN можна взяти час з цього пристрою."
+
+#: view/mh7601/system.js:209
+msgid "Take the time from this device"
+msgstr "Взяти час з цього пристрою"
+
+#: view/mh7601/system.js:220
+msgid "Time zone"
+msgstr "Часовий пояс"
+
+#: view/mh7601/system.js:222
+msgid "Europe"
+msgstr "Європа"
+
+#: view/mh7601/system.js:227
+msgid "In access point mode it is taken from the main router."
+msgstr "У режимі точки доступу береться з головного роутера."
+
+#: view/mh7601/system.js:238
+msgid "Time synchronization (NTP)"
+msgstr "Синхронізація часу (NTP)"
+
+#: view/mh7601/system.js:238
+msgid "Works when there is internet."
+msgstr "Працює, коли є інтернет."
+
+#: view/mh7601/system.js:242
+msgid "NTP servers"
+msgstr "NTP-сервери"
+
+#: view/mh7601/system.js:246
+msgid "Operating mode"
+msgstr "Режим роботи"
+
+#: view/mh7601/system.js:247
+msgid "“Access point” = ethernet mesh satellite: the router connects to the main router with a cable, serves the same network and takes internet, DHCP and DNS from the main router. Set Wi-Fi (name, password) the same as on the main router. The parameters below apply only when switching to access point mode: first “Save & Apply”, then “Switch”."
+msgstr "«Точка доступу» = сателіт ethernet-mesh: роутер підключається кабелем до головного роутера, роздає ту саму мережу, а інтернет, DHCP і DNS бере від головного. Wi-Fi (назву, пароль) задайте такі самі, як на головному. Параметри нижче застосовуються лише при перемиканні в режим точки доступу: спершу «Зберегти й застосувати», потім «Перемкнути»."
+
+#: view/mh7601/system.js:253
+msgid "Now"
+msgstr "Зараз"
+
+#: view/mh7601/system.js:255
+msgid "(waiting for confirmation: %s)"
+msgstr "(очікує підтвердження: %s)"
+
+#: view/mh7601/system.js:256
+msgid "address %s"
+msgstr "адреса %s"
+
+#: view/mh7601/system.js:259
+msgid "Address in access point mode"
+msgstr "Адреса в режимі точки доступу"
+
+#: view/mh7601/system.js:260
+msgid "A free address in the main router network outside the DHCP pool (pool .10–.254), for example %s, .3 for a second satellite."
+msgstr "Вільна адреса в мережі головного роутера поза пулом DHCP (пул .10–.254), наприклад %s, для другого сателіта .3."
+
+#: view/mh7601/system.js:265
+msgid "Main router address"
+msgstr "Адреса головного роутера"
+
+#: view/mh7601/system.js:270
+msgid "Both ports in the network"
+msgstr "Обидва порти в мережі"
+
+#: view/mh7601/system.js:271
+msgid "The cable from the main router can go into either port (WAN or LAN), the other stays free for a wired device. If it does not work through the WAN port, use the LAN port."
+msgstr "Кабель від головного роутера можна вставити в будь-який порт (WAN або LAN), другий лишиться для дротового пристрою. Якщо через WAN-порт не запрацює, використовуйте LAN-порт."
+
+#: view/mh7601/system.js:276
+msgid "Name in access point mode"
+msgstr "Ім'я в режимі точки доступу"
+
+#: view/mh7601/system.js:290
+msgid "Reboot"
+msgstr "Перезавантаження"
+
+#: view/mh7601/system.js:293
+#: view/mh7601/system.js:570
+msgid "Reboot the router"
+msgstr "Перезавантажити роутер"
+
+#: view/mh7601/system.js:294
+msgid "Internet and Wi-Fi will be gone for about 2 minutes."
+msgstr "Інтернет і Wi-Fi зникнуть приблизно на 2 хвилини."
+
+#: view/mh7601/system.js:303
+msgid "Local network (LAN)"
+msgstr "Локальна мережа (LAN)"
+
+#: view/mh7601/system.js:306
+msgid "Router address"
+msgstr "Адреса роутера"
+
+#: view/mh7601/system.js:310
+msgid "DHCP: first address"
+msgstr "DHCP: перша адреса"
+
+#: view/mh7601/system.js:311
+msgid "Devices get addresses from %s on. .2–.9 stay free for mesh satellites."
+msgstr "Пристрої отримують адреси від %s. Адреси .2–.9 лишаються вільними для сателітів mesh."
+
+#: view/mh7601/system.js:315
+msgid "DHCP: number of addresses"
+msgstr "DHCP: кількість адрес"
+
+#: view/mh7601/system.js:324
+msgid "The pool must end at .254 or lower (now %s–%s)."
+msgstr "Діапазон має закінчуватися не далі .254 (зараз %s–%s)."
+
+#: view/mh7601/system.js:326
+msgid "DHCP: lease time"
+msgstr "DHCP: час оренди"
+
+#: view/mh7601/system.js:327
+msgid "How long a device keeps its address without renewing it."
+msgstr "Скільки пристрій тримає адресу, не поновлюючи її."
+
+#: view/mh7601/system.js:328
+msgid "12 hours"
+msgstr "12 годин"
+
+#: view/mh7601/system.js:344
+msgid "Change…"
+msgstr "Змінити…"
+
+#: view/mh7601/system.js:346
+msgid "Mesh satellites use addresses of this network. To change it, remove them on the Mesh page first and add them again afterwards."
+msgstr "Сателіти mesh використовують адреси цієї мережі. Щоб її змінити, спершу приберіть їх на сторінці Mesh, а після зміни додайте знову."
+
+#: view/mh7601/system.js:347
+msgid "The address of this router and its network. Change it only if it conflicts with another network (for example the provider’s modem uses the same addresses)."
+msgstr "Адреса цього роутера і його мережа. Змінюйте, лише якщо вона конфліктує з іншою мережею (наприклад, модем провайдера має такі самі адреси)."
+
+#: view/mh7601/system.js:353
+msgid "Change the router address"
+msgstr "Зміна адреси роутера"
+
+#: view/mh7601/system.js:354
+msgid "New address (the network changes with it, the router is always .1): for example 192.168.50.1 or 10.0.0.1."
+msgstr "Нова адреса (разом із нею змінюється мережа, роутер завжди .1): наприклад 192.168.50.1 або 10.0.0.1."
+
+#: view/mh7601/system.js:357
+msgid "Devices get addresses in the new network when they reconnect: after applying, reconnect Wi-Fi or the cable on this computer."
+msgstr "Пристрої отримають адреси в новій мережі, коли перепідключаться: після застосування перепідключіть Wi-Fi або кабель на цьому комп'ютері."
+
+#: view/mh7601/system.js:358
+msgid "Reserved addresses and port forwarding move to the new network automatically (same last number)."
+msgstr "Закріплені адреси й переадресація портів переносяться в нову мережу автоматично (те саме останнє число)."
+
+#: view/mh7601/system.js:359
+msgid "Then open the panel at the new address, log in and press “Confirm”. Without confirmation within 5 minutes the router returns the old address by itself."
+msgstr "Потім відкрийте панель за новою адресою, увійдіть і натисніть «Підтвердити». Без підтвердження протягом 5 хвилин роутер сам поверне стару адресу."
+
+#: view/mh7601/system.js:366
+msgid "The address must look like A.B.C.1, for example 192.168.50.1."
+msgstr "Адреса має бути виду A.B.C.1, наприклад 192.168.50.1."
+
+#: view/mh7601/system.js:372
+msgid "Address is changing"
+msgstr "Адреса змінюється"
+
+#: view/mh7601/system.js:373
+msgid "In a few seconds the router will be available at %s."
+msgstr "За кілька секунд роутер буде доступний за адресою %s."
+
+#: view/mh7601/system.js:375
+msgid "Reconnect Wi-Fi or the cable on this computer (to get an address in the new network)."
+msgstr "Перепідключіть Wi-Fi або кабель на цьому комп'ютері (щоб отримати адресу в новій мережі)."
+
+#: view/mh7601/system.js:376
+msgid "Open"
+msgstr "Відкрийте"
+
+#: view/mh7601/system.js:376
+msgid "log in and press “Confirm”."
+msgstr "увійдіть і натисніть «Підтвердити»."
+
+#: view/mh7601/system.js:377
+msgid "Without confirmation within 5 minutes the old address %s returns by itself."
+msgstr "Без підтвердження протягом 5 хвилин стара адреса %s повернеться сама."
+
+#: view/mh7601/system.js:381
+msgid "Change the address"
+msgstr "Змінити адресу"
+
+#: view/mh7601/system.js:388
+msgid "New router address %s is not confirmed yet."
+msgstr "Нову адресу роутера %s ще не підтверджено."
+
+#: view/mh7601/system.js:389
+msgid "Without confirmation the old address returns by itself in %d s."
+msgstr "Без підтвердження стара адреса повернеться сама через %d с."
+
+#: view/mh7601/system.js:395
+msgid "Returning the old address"
+msgstr "Повернення старої адреси"
+
+#: view/mh7601/system.js:395
+msgid "The router returns the previous address. Reconnect Wi-Fi or the cable and open the panel at the old address."
+msgstr "Роутер повертає попередню адресу. Перепідключіть Wi-Fi або кабель і відкрийте панель за старою адресою."
+
+#: view/mh7601/system.js:397
+msgid "Return the old address"
+msgstr "Повернути стару адресу"
+
+#: view/mh7601/system.js:405
+msgid "Language"
+msgstr "Мова"
+
+#: view/mh7601/system.js:409
+msgid "Panel language for all browsers. Applied immediately, the page reloads."
+msgstr "Мова панелі для всіх браузерів. Застосовується одразу, сторінка перезавантажиться."
+
+#: view/mh7601/system.js:426
+msgid "Administrator password"
+msgstr "Пароль адміністратора"
+
+#: view/mh7601/system.js:429
+msgid "New password"
+msgstr "Новий пароль"
+
+#: view/mh7601/system.js:432
+msgid "Repeat the new password"
+msgstr "Повторіть новий пароль"
+
+#: view/mh7601/system.js:434
+msgid "Change password"
+msgstr "Змінити пароль"
+
+#: view/mh7601/system.js:436
+msgid "Used to log in to the panel (user root). At least 8 characters. SSH accepts only the key, not the password."
+msgstr "Для входу в панель (користувач root). Щонайменше 8 символів. SSH приймає лише ключ, не пароль."
+
+#: view/mh7601/system.js:443
+msgid "The password must be at least 8 characters long."
+msgstr "Пароль має містити щонайменше 8 символів."
+
+#: view/mh7601/system.js:444
+msgid "The passwords do not match."
+msgstr "Паролі не збігаються."
+
+#: view/mh7601/system.js:448
+msgid "Password changed. Use the new password the next time you log in."
+msgstr "Пароль змінено. Наступного разу входьте з новим паролем."
+
+#: view/mh7601/system.js:456
+msgid "Automatic (as on this device)"
+msgstr "Автоматично (як на цьому пристрої)"
+
+#: view/mh7601/system.js:456
+msgid "Light"
+msgstr "Світле"
+
+#: view/mh7601/system.js:456
+msgid "Dark"
+msgstr "Темне"
+
+#: view/mh7601/system.js:458
+msgid "Appearance"
+msgstr "Оформлення"
+
+#: view/mh7601/system.js:464
+msgid "“Automatic” follows the light or dark mode of the phone or computer. Applies to all who open the panel."
+msgstr "«Автоматично» — за світлим чи темним режимом телефона або комп'ютера. Діє для всіх, хто відкриває панель."
+
+#: view/mh7601/system.js:481
+msgid "Standard LuCI menus"
+msgstr "Стандартні меню LuCI"
+
+#: view/mh7601/system.js:486
+msgid "Show Status, System, Services, Network (advanced)"
+msgstr "Показувати Status, System, Services, Network (для досвідчених)"
+
+#: view/mh7601/system.js:489
+msgid "For experienced users. Not every standard page works with this firmware: change Wi-Fi, Internet and the operating mode only on the MH7601 pages. Applied immediately, the page reloads."
+msgstr "Для досвідчених користувачів. Не всі стандартні сторінки працюють із цією прошивкою: Wi-Fi, інтернет і режим роботи змінюйте лише на сторінках MH7601. Застосовується одразу, сторінка перезавантажиться."
+
+#: view/mh7601/system.js:509
+msgid "Switch mode"
+msgstr "Перемкнути режим"
+
+#: view/mh7601/system.js:513
+msgid "Switch to access point mode…"
+msgstr "Перемкнути в режим точки доступу…"
+
+#: view/mh7601/system.js:513
+msgid "Return to main router mode…"
+msgstr "Повернути режим головного роутера…"
+
+#: view/mh7601/system.js:515
+msgid "Only for a second router (satellite)! The main router stops serving internet in this mode."
+msgstr "Лише для другого роутера (сателіта)! Головний роутер у цьому режимі перестане роздавати інтернет."
+
+#: view/mh7601/system.js:516
+msgid "The router becomes the main one again (address, DHCP and internet as before the switch)."
+msgstr "Роутер знову стане головним (адреса, DHCP та інтернет як до перемикання)."
+
+#: view/mh7601/system.js:526
+msgid "Switch to access point mode?"
+msgstr "Перемкнути в режим точки доступу?"
+
+#: view/mh7601/system.js:526
+msgid "Return to main router mode?"
+msgstr "Повернути режим головного роутера?"
+
+#: view/mh7601/system.js:528
+msgid "The router gets address %s, disables WAN and DHCP and takes internet from the main router over the cable. Within 5 minutes open %s (from a device in the main router network) and press “Confirm”. If not confirmed (for example, the page does not open), the router returns to the current mode by itself."
+msgstr "Роутер отримає адресу %s, вимкне WAN і DHCP і братиме інтернет від головного роутера кабелем. Протягом 5 хвилин відкрийте %s (з пристрою в мережі головного роутера) і натисніть «Підтвердити». Якщо не підтвердити (наприклад, сторінка не відкривається), роутер сам повернеться до поточного режиму."
+
+#: view/mh7601/system.js:531
+msgid "The router restores the main router mode settings (its previous address, often the same as the main router!). First disconnect the cable from the main router and connect a computer directly to this router, otherwise there will be two identical addresses in the network. Within 5 minutes open the panel at the new address and press “Confirm”, otherwise it rolls back automatically."
+msgstr "Роутер поверне налаштування режиму головного роутера (попередню адресу, часто таку саму, як у головного!). Спершу від'єднайте кабель від головного роутера і підключіть комп'ютер напряму до цього роутера, інакше в мережі буде дві однакові адреси. Протягом 5 хвилин відкрийте панель за новою адресою і натисніть «Підтвердити», інакше буде автовідкат."
+
+#: view/mh7601/system.js:535
+msgid "Settings changes:"
+msgstr "Зміни налаштувань:"
+
+#: view/mh7601/system.js:543
+msgid "The router is changing mode. In a few seconds this page will become unavailable."
+msgstr "Роутер змінює режим. За кілька секунд ця сторінка стане недоступною."
+
+#: view/mh7601/system.js:544
+msgid "Open <a href=\"%s\">%s</a> and press “Confirm” (within 5 minutes)."
+msgstr "Відкрийте <a href=\"%s\">%s</a> і натисніть «Підтвердити» (до 5 хвилин)."
+
+#: view/mh7601/system.js:545
+msgid "Open the panel at the main router address and press “Confirm” (within 5 minutes)."
+msgstr "Відкрийте панель за адресою головного роутера і натисніть «Підтвердити» (до 5 хвилин)."
+
+#: view/mh7601/system.js:548
+msgid "Switch"
+msgstr "Перемкнути"
+
+#: view/mh7601/system.js:555
+msgid "Reboot the router?"
+msgstr "Перезавантажити роутер?"
+
+#: view/mh7601/system.js:556
+msgid "Internet and Wi-Fi will be gone for about 2 minutes. Unsaved changes on the page will be lost."
+msgstr "Інтернет і Wi-Fi зникнуть приблизно на 2 хвилини. Незбережені зміни на сторінці буде втрачено."
+
+#: view/mh7601/system.js:561
+msgid "code %s"
+msgstr "код %s"
+
+#: view/mh7601/system.js:562
+msgid "Rebooting…"
+msgstr "Перезавантаження…"
+
+#: view/mh7601/system.js:563
+msgid "Waiting for the router to become available again (usually up to 2 minutes)."
+msgstr "Чекаю, поки роутер знову стане доступним (зазвичай до 2 хвилин)."
+
+#: view/mh7601/system.js:568
+msgid "Reboot failed: %s"
+msgstr "Не вдалося перезавантажити: %s"
+
+#: view/mh7601/wan.js:24
+msgid "gateway %s"
+msgstr "шлюз %s"
+
+#: view/mh7601/wan.js:43
+msgid "The router works in access point mode: internet comes from the main router over the cable, WAN is not used. The mode is changed on the “Settings” page."
+msgstr "Роутер працює в режимі точки доступу: інтернет береться від головного роутера через кабель, WAN не використовується. Режим змінюється на сторінці «Налаштування»."
+
+#: view/mh7601/wan.js:47
+msgid "The connection type is given by your provider. PPPoE needs the login and password from the contract. After “Save & Apply” the LED should turn white (internet OK) or amber (no cable/connection/internet)."
+msgstr "Тип підключення дає провайдер. Для PPPoE потрібні логін і пароль з договору. Після «Зберегти й застосувати» індикатор має стати білим (інтернет є) або бурштиновим (кабель/з'єднання/інтернет відсутні)."
+
+#: view/mh7601/wan.js:54
+msgid "Current state"
+msgstr "Поточний стан"
+
+#: view/mh7601/wan.js:58
+msgid "DHCP (automatic)"
+msgstr "DHCP (автоматично)"
+
+#: view/mh7601/wan.js:59
+msgid "PPPoE (login and password)"
+msgstr "PPPoE (логін і пароль)"
+
+#: view/mh7601/wan.js:60
+msgid "Static IP address"
+msgstr "Статична IP-адреса"
+
+#: view/mh7601/wan.js:64
+msgid "PPPoE login"
+msgstr "Логін PPPoE"
+
+#: view/mh7601/wan.js:67
+msgid "Enter the login"
+msgstr "Вкажіть логін"
+
+#: view/mh7601/wan.js:69
+msgid "PPPoE password"
+msgstr "Пароль PPPoE"
+
+#: view/mh7601/wan.js:73
+#: view/mh7601/wifi.js:49
+msgid "Enter the password"
+msgstr "Вкажіть пароль"
+
+#: view/mh7601/wan.js:75
+msgid "Service name"
+msgstr "Service name"
+
+#: view/mh7601/wan.js:76
+msgid "Usually empty. Fill in only if your provider requires it."
+msgstr "Зазвичай порожньо. Заповнюйте, лише якщо провайдер вимагає."
+
+#: view/mh7601/wan.js:86
+msgid "Netmask"
+msgstr "Маска"
+
+#: view/mh7601/wan.js:100
+msgid "Provider DNS"
+msgstr "DNS провайдера"
+
+#: view/mh7601/wan.js:101
+msgid "Uncheck to set your own DNS servers below."
+msgstr "Зніміть, щоб задати власні DNS-сервери нижче."
+
+#: view/mh7601/wan.js:107
+msgid "DNS servers"
+msgstr "DNS-сервери"
+
+#: view/mh7601/wan.js:108
+msgid "For example 1.1.1.1 (Cloudflare), 8.8.8.8 (Google), 9.9.9.9 (Quad9). Devices keep using the router as DNS; the router asks these servers. Applying reconnects the internet for a few seconds."
+msgstr "Наприклад 1.1.1.1 (Cloudflare), 8.8.8.8 (Google), 9.9.9.9 (Quad9). Пристрої й далі звертаються до роутера, а роутер — до цих серверів. Застосування перепідключає інтернет на кілька секунд."
+
+#: view/mh7601/wan.js:115
+msgid "VLAN ID"
+msgstr "VLAN ID"
+
+#: view/mh7601/wan.js:116
+msgid "Only if your provider requires a tagged VLAN (1–4094). Empty = no VLAN. Experimental: not yet tested on this hardware."
+msgstr "Лише якщо провайдер вимагає тегований VLAN (1–4094). Порожньо = без VLAN. Експериментально: на цьому залізі ще не перевірено."
+
+#: view/mh7601/wan.js:128
+msgid "MTU"
+msgstr "MTU"
+
+#: view/mh7601/wan.js:129
+msgid "Empty = automatic (1500, 1492 for PPPoE)."
+msgstr "Порожньо = автоматично (1500, для PPPoE 1492)."
+
+#: view/mh7601/wan.js:134
+msgid "MAC address"
+msgstr "MAC-адреса"
+
+#: view/mh7601/wan.js:135
+msgid "Empty = the router's own address. If the provider binds the connection to your previous router, enter its WAN MAC (often the address on its sticker + 1 in the last digit) and disconnect the previous router."
+msgstr "Порожньо = власна адреса роутера. Якщо провайдер прив'язав підключення до вашого попереднього роутера, введіть його MAC WAN (часто це адреса з його наклейки + 1 в останній цифрі) і від'єднайте попередній роутер."
+
+#: view/mh7601/wan.js:137
+#: view/mh7601/wifi.js:74
+msgid "Now: %s"
+msgstr "Зараз: %s"
+
+#: view/mh7601/wan.js:142
+msgid "Format: six pairs of hex digits separated by colons, e.g. AA:BB:CC:DD:EE:FF"
+msgstr "Формат: шість пар шістнадцяткових цифр через двокрапку, наприклад AA:BB:CC:DD:EE:FF"
+
+#: view/mh7601/wan.js:143
+msgid "Multicast address: the first pair must be even"
+msgstr "Адреса multicast: перша пара має бути парною"
+
+#: view/mh7601/wan.js:144
+msgid "Invalid address"
+msgstr "Недійсна адреса"
+
+#: view/mh7601/wan.js:171
+msgid "Port forwarding"
+msgstr "Переадресація портів"
+
+#: view/mh7601/wan.js:172
+msgid "Connections from the internet to an external port go to a device in the home network. Works only if the provider gives the router a public IP address (not behind the provider’s NAT)."
+msgstr "З'єднання з інтернету на зовнішній порт ідуть на пристрій у домашній мережі. Працює, лише якщо провайдер дає роутеру публічну IP-адресу (не за NAT провайдера)."
+
+#: view/mh7601/wan.js:191
+msgid "for example, NAS"
+msgstr "наприклад, NAS"
+
+#: view/mh7601/wan.js:193
+msgid "Protocol"
+msgstr "Протокол"
+
+#: view/mh7601/wan.js:199
+msgid "External port"
+msgstr "Зовнішній порт"
+
+#: view/mh7601/wan.js:199
+msgid "A port or a range, for example 8080 or 5000-5010."
+msgstr "Порт або діапазон, наприклад 8080 чи 5000-5010."
+
+#: view/mh7601/wan.js:208
+msgid "Choose a device."
+msgstr "Виберіть пристрій."
+
+#: view/mh7601/wan.js:211
+msgid "Port on the device"
+msgstr "Порт на пристрої"
+
+#: view/mh7601/wan.js:211
+msgid "Empty = the same as the external port."
+msgstr "Порожньо = той самий, що й зовнішній."
+
+#: view/mh7601/wan.js:213
+msgid "same"
+msgstr "той самий"
+
+#: view/mh7601/wan.js:215
+msgid "Enabled"
+msgstr "Увімкнено"
+
+#: view/mh7601/wifi.js:42
+msgid "Enter the network name"
+msgstr "Вкажіть назву мережі"
+
+#: view/mh7601/wifi.js:44
+msgid "Name too long: %d bytes, maximum 32 (non-Latin letters take 2 bytes each)"
+msgstr "Назва задовга: %d байт, максимум 32 (кирилиця = 2 байти на літеру)"
+
+#: view/mh7601/wifi.js:50
+msgid "Only Latin letters, digits and ASCII symbols"
+msgstr "Лише латинські літери, цифри та символи ASCII"
+
+#: view/mh7601/wifi.js:53
+msgid "From 8 to 23 characters (now %d): the router firmware truncates longer ones"
+msgstr "Від 8 до 23 символів (зараз %d): довші прошивка роутера обрізає"
+
+#: view/mh7601/wifi.js:63
+msgid "running"
+msgstr "працює"
+
+#: view/mh7601/wifi.js:65
+msgid "clients: %s"
+msgstr "клієнтів: %s"
+
+#: view/mh7601/wifi.js:95
+msgid "Wi-Fi backhaul is enabled (EasyMesh, experimental): Wi-Fi changes on this page are temporarily disabled. To change the name or password, first switch the backhaul back to cable (main router → Mesh)."
+msgstr "Увімкнено Wi-Fi бекхол (EasyMesh, експериментально): зміни Wi-Fi на цій сторінці тимчасово вимкнені. Щоб змінити назву чи пароль, спершу поверніть бекхол на кабель (головний роутер → Mesh)."
+
+#: view/mh7601/wifi.js:97
+msgid "Network name: %s"
+msgstr "Назва мережі: %s"
+
+#: view/mh7601/wifi.js:101
+msgid "Main network for 2.4 and 5 GHz. After “Save & Apply” Wi-Fi restarts (~15 seconds): devices disconnect and should reconnect (with the new name/password if you changed them). Wired connections to the router are not interrupted."
+msgstr "Основна мережа для 2.4 і 5 ГГц. Після «Зберегти й застосувати» Wi-Fi перезапуститься (~15 секунд): пристрої відключаться і мають підключитися знову (з новою назвою/паролем, якщо ви їх змінили). Кабельне підключення до роутера не переривається."
+
+#: view/mh7601/wifi.js:109
+msgid "Enable 2.4 GHz"
+msgstr "Увімкнути 2.4 ГГц"
+
+#: view/mh7601/wifi.js:110
+msgid "Enable 5 GHz"
+msgstr "Увімкнути 5 ГГц"
+
+#: view/mh7601/wifi.js:112
+msgid "Network name (SSID)"
+msgstr "Назва мережі (SSID)"
+
+#: view/mh7601/wifi.js:120
+msgid "Separate name for 5 GHz"
+msgstr "Окрема назва для 5 ГГц"
+
+#: view/mh7601/wifi.js:121
+msgid "Usually not needed: with one name the device picks the band itself."
+msgstr "Зазвичай не потрібно: з однією назвою пристрій сам обирає діапазон."
+
+#: view/mh7601/wifi.js:128
+msgid "5 GHz network name"
+msgstr "Назва мережі 5 ГГц"
+
+#: view/mh7601/wifi.js:137
+msgid "Password"
+msgstr "Пароль"
+
+#: view/mh7601/wifi.js:137
+msgid "From 8 to 23 characters (firmware limit), shared by 2.4 and 5 GHz."
+msgstr "Від 8 до 23 символів (обмеження прошивки), спільний для 2.4 і 5 ГГц."
+
+#: view/mh7601/wifi.js:146
+msgid "Security"
+msgstr "Захист"
+
+#: view/mh7601/wifi.js:147
+msgid "WPA2 (compatible with all devices)"
+msgstr "WPA2 (сумісно з усіма пристроями)"
+
+#: view/mh7601/wifi.js:148
+msgid "WPA2/WPA3 (newer devices use WPA3)"
+msgstr "WPA2/WPA3 (новіші пристрої використовують WPA3)"
+
+#: view/mh7601/wifi.js:159
+msgid "Hidden network"
+msgstr "Прихована мережа"
+
+#: view/mh7601/wifi.js:160
+msgid "The network name is not shown in the list of networks: to connect, enter the name and the password manually. Already connected devices stay connected. This does not add real security, and some older devices and TVs connect to hidden networks less reliably."
+msgstr "Назви мережі не видно в списку мереж: щоб підключитися, введіть назву й пароль вручну. Уже підключені пристрої лишаються підключеними. Справжнього захисту це не додає, а деякі старі пристрої й телевізори гірше підключаються до прихованих мереж."
+
+#: view/mh7601/wifi.js:168
+msgid "Selected automatically (acsd2)."
+msgstr "Обирається автоматично (acsd2)."
+
+#: view/mh7601/wifi.js:170
+msgid "2.4 GHz"
+msgstr "2.4 ГГц"
+
+#: view/mh7601/wifi.js:170
+msgid "5 GHz"
+msgstr "5 ГГц"
+
+#: view/mh7601/wifi.js:181
+msgid "Apply Wi-Fi settings?"
+msgstr "Застосувати налаштування Wi-Fi?"
+
+#: view/mh7601/wifi.js:182
+msgid "Wi-Fi will restart for about 15 seconds. If you are connected over Wi-Fi, the page will lose connection for that time: reconnect (with the new details if you changed them) and reload the page."
+msgstr "Wi-Fi перезапуститься приблизно на 15 секунд. Якщо ви підключені по Wi-Fi, сторінка на цей час втратить зв'язок: підключіться знову (з новими даними, якщо ви їх змінили) і оновіть сторінку."
+
+#: view/mh7601/wifi.js:185
+msgid "There is no automatic rollback: check the name and password before applying."
+msgstr "Автоматичного відкату немає: перевірте назву і пароль перед застосуванням."
+
+#: view/mh7601/wifi.js:191
+msgid "Apply"
+msgstr "Застосувати"
+
+#: mh7601/menu.js:113
+msgid "Advanced"
+msgstr "Розширені"
+
+#: menu.d/luci-app-mh7601.json:admin/overview
+msgid "Overview"
+msgstr "Огляд"
+
+#: menu.d/luci-app-mh7601.json:admin/mesh
+msgid "Mesh"
+msgstr "Mesh"
+
+#: menu.d/luci-app-mh7601.json:admin/internet
+msgid "Internet"
+msgstr "Інтернет"
+
+#: menu.d/luci-app-mh7601.json:admin/wifi
+msgid "Wi-Fi"
+msgstr "Wi-Fi"

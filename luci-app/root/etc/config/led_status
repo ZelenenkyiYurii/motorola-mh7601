@@ -1,0 +1,9 @@
+config led_status 'main'
+	option enabled '1'
+	# standard | dim | off
+	option brightness 'standard'
+	option ping_hosts '1.1.1.1 8.8.8.8'
+	option interval '5'
+	option ping_interval '30'
+	option boot_grace '120'
+	option wan_iface 'wan'

@@ -1,0 +1,161 @@
+#!/bin/sh
+# mh7601-mesh: main router endpoint for ethernet mesh satellites (stage B). No LuCI login, LAN only.
+#   ?op=ping                                     -> {"mh7601":"main"} (no secrets: the satellite checks that the gateway is ours)
+#   ?op=hello&mac=&token=&serial=&host=&ver=&mode=router|ap&clients=N&rev=R&bh=eth|wifi|none&bhrssi=-NN&bhfail=0|1
+#       unknown MAC -> candidate (the token is remembered on the first hello);
+#       approved in the panel + correct token -> settings (AP address, Wi-Fi); mode=ap -> state "joined".
+#       backhaul (stage 7): bh_state=off|starting|ok (main router's EasyMesh: none | watchdog checking | verified);
+#       backhaul=eth|wifi (choice in the panel); for wifi bh_ssid/bh_psk, only with bh_state=ok.
+#       While bh_state=starting, Wi-Fi (ssid/key/enc, wifi_rev) is not handed out: the satellite does not sync unverified settings.
+#       bhfail=1: the satellite rolled back from Wi-Fi backhaul by itself -> the choice is reset to cable (otherwise it would retry, E16).
+# State: /etc/mh7601/mesh/<mac> (persistent, written only when the state changes), /tmp/mh7601-mesh/<mac> (last contact).
+
+DB=/etc/mh7601/mesh
+RT=/tmp/mh7601-mesh
+
+. /usr/share/libubox/jshn.sh
+. /usr/share/mh7601/mesh-hosts.sh
+
+out() {	# $1 HTTP status
+	echo "Status: $1"
+	echo "Content-Type: application/json"
+	echo "Cache-Control: no-store"
+	echo
+	json_dump
+	exit 0
+}
+fail() { json_init; json_add_string state "$2"; out "$1"; }
+
+# only clients from the main router's LAN (/24)
+lan=$(uci -q get network.lan.ipaddr)
+case "$REMOTE_ADDR" in "${lan%.*}".*) ;; *) fail "403 Forbidden" denied ;; esac
+
+# --- satellite (ap mode): log for the main router, on request (op=log_list, op=log&seq=N) ---
+# only from the main router's address (mh7601.main.ap_gateway) and with this satellite's pairing token
+if [ "$(uci -q get mh7601.main.mode)" = ap ]; then
+	qa() { echo "$QUERY_STRING" | tr '&' '\n' | sed -n "s/^$1=//p" | head -1; }
+	op=$(qa op); token=$(qa token); seq=$(qa seq)
+	case "$op" in log_list|log) ;; *) fail "404 Not Found" not-main ;; esac
+	[ "$REMOTE_ADDR" = "$(uci -q get mh7601.main.ap_gateway)" ] || fail "403 Forbidden" denied
+	echo "$token" | grep -qE '^[0-9a-f]{32}$' && [ "$token" = "$(cat /etc/mh7601/mesh-token 2>/dev/null)" ] || fail "403 Forbidden" denied
+	if [ "$op" = log_list ]; then
+		echo "Content-Type: application/json"; echo "Cache-Control: no-store"; echo
+		/usr/libexec/rpcd/mh7601 call logs
+		exit 0
+	fi
+	echo "$seq" | grep -qE '^[0-9]{1,6}$' || fail "400 Bad Request" bad-request
+	cur=$(cut -d' ' -f2 /tmp/mh7601-log.boot 2>/dev/null)
+	f=/etc/mh7601/log/boot-$(printf %05d "$seq").log
+	echo "Content-Type: text/plain; charset=utf-8"; echo "Cache-Control: no-store"; echo
+	# current boot = what is saved in flash + the not yet flushed buffer; at most 1 MB (the end)
+	{ [ -f "$f" ] && cat "$f"; [ "$seq" = "$cur" ] && cat /tmp/mh7601-log.buf 2>/dev/null; } | tail -c 1048576
+	exit 0
+fi
+
+# parameters: expected characters only
+q() { echo "$QUERY_STRING" | tr '&' '\n' | sed -n "s/^$1=//p" | head -1; }
+op=$(q op)
+mac=$(q mac | tr A-F a-f); token=$(q token); serial=$(q serial); host=$(q host)
+ver=$(q ver); mode=$(q mode); clients=$(q clients); rev=$(q rev); bh=$(q bh); bhrssi=$(q bhrssi); bhfail=$(q bhfail)
+ok() { [ -z "$2" ] || echo "$2" | grep -qE "^$1\$"; }
+ok '([0-9a-f]{2}:){5}[0-9a-f]{2}' "$mac" && ok '[0-9a-f]{32}' "$token" && ok '[A-Za-z0-9]{1,32}' "$serial" &&
+	ok '[A-Za-z0-9-]{1,32}' "$host" && ok '[A-Za-z0-9.-]{1,40}' "$ver" && ok '(router|ap)' "$mode" &&
+	ok '[0-9]{1,4}' "$clients" && ok '[0-9a-f]{32}' "$rev" && ok '(eth|wifi|none)' "$bh" && ok '-?[0-9]{1,3}' "$bhrssi" && ok '[01]' "$bhfail" ||
+	fail "400 Bad Request" bad-request
+
+wifi_rev() {
+	local i
+	for i in 0 1; do
+		uci -q get wireless.default_wl$i.ssid; uci -q get wireless.default_wl$i.key; uci -q get wireless.default_wl$i.encryption
+		# hidden network only when enabled (then the sum is the same as in agents before 10.2c.3)
+		[ "$(uci -q get wireless.default_wl$i.hidden)" = 1 ] && echo hidden
+	done | md5sum | cut -d' ' -f1
+}
+
+case "$op" in
+	ping)
+		json_init; json_add_string mh7601 main; json_add_string ver "$(cut -d' ' -f1 /etc/mh7601/deployed 2>/dev/null)"
+		out "200 OK" ;;
+	hello) ;;
+	*) fail "400 Bad Request" bad-request ;;
+esac
+[ -n "$mac" ] && [ -n "$token" ] || fail "400 Bad Request" bad-request
+
+mkdir -p $DB $RT
+id=$(echo "$mac" | tr -d :)
+f=$DB/$id
+
+if [ ! -f "$f" ]; then
+	# new candidate: remember the token (the first one to come with this MAC; a person approves it in the panel)
+	printf 'state=candidate\nmac=%s\ntoken=%s\nserial=%s\nhost=%s\nadded=%s\n' "$mac" "$token" "$serial" "$host" "$(date +%s)" > "$f"
+	logger -t mh7601-mesh "new candidate: $mac ($serial, $REMOTE_ADDR)"
+fi
+
+get() { sed -n "s/^$1=//p" "$f" | head -1; }
+setf() { if grep -q "^$1=" "$f"; then sed -i "s/^$1=.*/$1=$2/" "$f"; else echo "$1=$2" >> "$f"; fi; }
+
+[ "$(get token)" = "$token" ] || { logger -t mh7601-mesh "denied: wrong token for $mac from $REMOTE_ADDR"; fail "403 Forbidden" denied; }
+
+# last contact: RAM only
+printf 'seen=%s\naddr=%s\nmode=%s\nclients=%s\nver=%s\nrev=%s\nbh=%s\nbhrssi=%s\n' "$(date +%s)" "$REMOTE_ADDR" "$mode" "${clients:-0}" "$ver" "$rev" "$bh" "$bhrssi" > $RT/$id
+
+# satellite report (POST, ap mode): state + Wi-Fi clients, for the main router's panel (RAM only, up to 64 KB, valid JSON only)
+if [ "$REQUEST_METHOD" = POST ] && [ "$mode" = ap ] && [ "${CONTENT_LENGTH:-0}" -gt 0 ] 2>/dev/null && [ "$CONTENT_LENGTH" -le 65536 ]; then
+	body=$(head -c "$CONTENT_LENGTH")
+	if [ -n "$(echo "$body" | jsonfilter -q -e '@.status')" ]; then
+		{ printf '{"mac":"%s","name":"%s","ip":"%s","seen":%s,"data":' "$mac" "$(get name | tr -cd 'A-Za-z0-9-')" "$REMOTE_ADDR" "$(date +%s)"
+		  echo "$body"; printf '}'; } > $RT/$id.json.new && mv $RT/$id.json.new $RT/$id.json
+	fi
+fi
+
+# the satellite rolled back from Wi-Fi backhaul by itself: stop asking for Wi-Fi (the panel button can be pressed again)
+if [ "$bhfail" = 1 ] && [ "$(get backhaul)" = wifi ]; then
+	setf backhaul eth
+	logger -t mh7601-mesh "satellite $mac rolled back from Wi-Fi backhaul by itself: choice reset to cable"
+fi
+
+st=$(get state)
+if [ "$st" = approved ] && [ "$mode" = ap ] && [ "$REMOTE_ADDR" = "$(get ip)" ]; then
+	setf state joined; st=joined
+	logger -t mh7601-mesh "satellite $mac works as an access point ($REMOTE_ADDR)"
+fi
+
+json_init
+json_add_string state "$st"
+if [ "$st" = approved ] || [ "$st" = joined ]; then
+	json_add_object config
+	json_add_string ap_ipaddr "$(get ip)"
+	json_add_string ap_netmask "$(uci -q get network.lan.netmask || echo 255.255.255.0)"
+	json_add_string ap_gateway "$lan"
+	json_add_string ap_hostname "$(get name)"
+	bst=$(/usr/sbin/mh7601-backhaul bh-state 2>/dev/null); bst=${bst:-off}
+	json_add_string bh_state "$bst"
+	[ "$bst" = starting ] || json_add_string wifi_rev "$(wifi_rev)"
+	# LED and time zone as on the main router (the satellite applies them if sync_rev changed)
+	sync=$( { uci -q show led_status | grep -E "^led_status\.(main\.brightness=|[a-z_]+=(state|color)$|[a-z_]+\.(color|mode|standard|dim)=)"
+		echo "system.zonename='$(uci -q get system.@system[0].zonename)'"
+		echo "system.timezone='$(uci -q get system.@system[0].timezone)'"; } )
+	json_add_string sync "$sync"
+	json_add_string sync_rev "$(echo "$sync" | md5sum | cut -d' ' -f1)"
+	# 802.11k: all mesh BSS (the main router's agent updates /tmp/mh7601-bss.list every 30 s)
+	json_add_string bss "$(cat /tmp/mh7601-bss.list 2>/dev/null)"
+	# main router's DHCP table: a satellite (without its own DHCP) takes the names and IPs of its Wi-Fi clients from it
+	json_add_string leases "$(cat /tmp/dhcp.leases 2>/dev/null; mesh_hosts)"	# + mesh routers (names for the satellite's "Clients")
+	# backhaul: the desired one (panel button); EasyMesh credentials only for wifi and if the main router's watchdog verified
+	# EasyMesh (bh-main-ok); otherwise the field is not sent: the satellite changes nothing
+	if [ "$(get backhaul)" != wifi ]; then
+		json_add_string backhaul eth
+	elif [ "$bst" = ok ] && [ -s /etc/mh7601/bh-psk ]; then
+		json_add_string backhaul wifi
+		json_add_string bh_ssid "$(nvram get bh_ssid 2>/dev/null)"
+		json_add_string bh_psk "$(cat /etc/mh7601/bh-psk)"
+	fi
+	[ "$bst" = starting ] || for i in 0 1; do
+		json_add_string "ssid$i" "$(uci -q get wireless.default_wl$i.ssid)"
+		json_add_string "key$i" "$(uci -q get wireless.default_wl$i.key)"
+		json_add_string "enc$i" "$(uci -q get wireless.default_wl$i.encryption)"
+		[ "$(uci -q get wireless.default_wl$i.hidden)" = 1 ] && json_add_string "hidden$i" 1 || json_add_string "hidden$i" 0
+	done
+	json_close_object
+fi
+out "200 OK"

@@ -1,0 +1,2010 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: view/mh7601/activity.js:37
+msgid "No data"
+msgstr ""
+
+#: view/mh7601/activity.js:70
+#: view/mh7601/activity.js:71
+#: view/mh7601/activity.js:135
+#: view/mh7601/clients.js:159
+#: view/mh7601/clients.js:173
+#: view/mh7601/overview.js:173
+#: view/mh7601/wan.js:203
+msgid "Device"
+msgstr ""
+
+#: view/mh7601/activity.js:70
+msgid "Domain"
+msgstr ""
+
+#: view/mh7601/activity.js:70
+msgid "Queries"
+msgstr ""
+
+#: view/mh7601/activity.js:70
+#: view/mh7601/activity.js:71
+msgid "First"
+msgstr ""
+
+#: view/mh7601/activity.js:70
+#: view/mh7601/activity.js:71
+msgid "Last"
+msgstr ""
+
+#: view/mh7601/activity.js:71
+msgid "Protocol/port"
+msgstr ""
+
+#: view/mh7601/activity.js:71
+msgid "Domain (from DNS)"
+msgstr ""
+
+#: view/mh7601/activity.js:75
+#: view/mh7601/activity.js:84
+msgid "Domains"
+msgstr ""
+
+#: view/mh7601/activity.js:75
+#: view/mh7601/activity.js:79
+msgid "showing %d"
+msgstr ""
+
+#: view/mh7601/activity.js:79
+msgid "IP addresses"
+msgstr ""
+
+#: view/mh7601/activity.js:83
+msgid "MH7601 activity: %s"
+msgstr ""
+
+#: view/mh7601/activity.js:83
+msgid "all devices"
+msgstr ""
+
+#: view/mh7601/activity.js:83
+#: view/mh7601/log.js:194
+msgid "filter \"%s\""
+msgstr ""
+
+#: view/mh7601/activity.js:91
+#: view/mh7601/log.js:210
+msgid "Copied to clipboard."
+msgstr ""
+
+#: view/mh7601/activity.js:98
+msgid "Delete all collected activity data?"
+msgstr ""
+
+#: view/mh7601/activity.js:110
+#: menu.d/luci-app-mh7601.json:admin/activity
+msgid "Activity"
+msgstr ""
+
+#: view/mh7601/activity.js:111
+msgid "Which domains devices of the home network query and which IP addresses they connect to. The data is kept only in router memory (lost after a reboot) and no longer than the set time. Note: this tracks the activity of all users of the network. Devices with encrypted DNS (DoH, Private DNS) do not appear in the domain list, but their connections are visible in the IP list."
+msgstr ""
+
+#: view/mh7601/activity.js:115
+#: menu.d/luci-app-mh7601.json:admin/settings
+msgid "Settings"
+msgstr ""
+
+#: view/mh7601/activity.js:117
+msgid "Collect activity data"
+msgstr ""
+
+#: view/mh7601/activity.js:119
+msgid "Keep for"
+msgstr ""
+
+#: view/mh7601/activity.js:120
+#: view/mh7601/system.js:328
+msgid "1 hour"
+msgstr ""
+
+#: view/mh7601/activity.js:120
+msgid "6 hours"
+msgstr ""
+
+#: view/mh7601/activity.js:120
+#: view/mh7601/system.js:328
+msgid "24 hours"
+msgstr ""
+
+#: view/mh7601/activity.js:120
+#: view/mh7601/log.js:311
+msgid "3 days"
+msgstr ""
+
+#: view/mh7601/activity.js:125
+msgid "All devices"
+msgstr ""
+
+#: view/mh7601/activity.js:126
+#: view/mh7601/clients.js:137
+#: view/mh7601/clients.js:176
+msgid "no name"
+msgstr ""
+
+#: view/mh7601/activity.js:130
+msgid "Data"
+msgstr ""
+
+#: view/mh7601/activity.js:131
+msgid "Last processed: %s. Records: domains %s, IP %s. Updated once a minute."
+msgstr ""
+
+#: view/mh7601/activity.js:132
+msgid "Collection is enabled, the first data will appear within a minute."
+msgstr ""
+
+#: view/mh7601/activity.js:133
+msgid "Collection is disabled."
+msgstr ""
+
+#: view/mh7601/activity.js:140
+msgid "Search"
+msgstr ""
+
+#: view/mh7601/activity.js:142
+msgid "domain, IP or port"
+msgstr ""
+
+#: view/mh7601/activity.js:145
+msgid "Refresh"
+msgstr ""
+
+#: view/mh7601/activity.js:146
+#: view/mh7601/log.js:281
+msgid "Copy"
+msgstr ""
+
+#: view/mh7601/activity.js:147
+msgid "Clear data"
+msgstr ""
+
+#: view/mh7601/clients.js:31
+#: view/mh7601/mesh.js:41
+msgid "cable"
+msgstr ""
+
+#: view/mh7601/clients.js:31
+#: view/mh7601/mesh.js:34
+#: view/mh7601/overview.js:99
+msgid "(guest)"
+msgstr ""
+
+#: view/mh7601/clients.js:56
+msgid "Block internet for %s? The device stays connected to the network but cannot reach the internet. Already open connections are cut."
+msgstr ""
+
+#: view/mh7601/clients.js:59
+#: view/mh7601/mesh.js:68
+#: view/mh7601/mesh.js:89
+#: view/mh7601/mesh.js:212
+#: view/mh7601/system.js:116
+#: view/mh7601/system.js:370
+#: view/mh7601/system.js:418
+#: view/mh7601/system.js:446
+#: view/mh7601/system.js:472
+#: view/mh7601/system.js:497
+#: view/mh7601/system.js:541
+msgid "error"
+msgstr ""
+
+#: view/mh7601/clients.js:65
+#: view/mh7601/mesh.js:71
+#: view/mh7601/mesh.js:92
+#: view/mh7601/mesh.js:217
+#: view/mh7601/system.js:380
+#: view/mh7601/system.js:420
+#: view/mh7601/system.js:449
+#: view/mh7601/system.js:475
+#: view/mh7601/system.js:502
+#: view/mh7601/system.js:547
+msgid "Failed: %s"
+msgstr ""
+
+#: view/mh7601/clients.js:72
+msgid "internet blocked"
+msgstr ""
+
+#: view/mh7601/clients.js:73
+#: view/mh7601/clients.js:180
+msgid "Unblock"
+msgstr ""
+
+#: view/mh7601/clients.js:74
+msgid "Block"
+msgstr ""
+
+#: view/mh7601/clients.js:81
+msgid "excellent"
+msgstr ""
+
+#: view/mh7601/clients.js:81
+msgid "good"
+msgstr ""
+
+#: view/mh7601/clients.js:82
+msgid "fair"
+msgstr ""
+
+#: view/mh7601/clients.js:82
+msgid "weak"
+msgstr ""
+
+#: view/mh7601/clients.js:93
+msgid "Reserved address"
+msgstr ""
+
+#: view/mh7601/clients.js:94
+#: view/mh7601/clients.js:117
+msgid "Reserve"
+msgstr ""
+
+#: view/mh7601/clients.js:100
+msgid "Reserve an address"
+msgstr ""
+
+#: view/mh7601/clients.js:101
+msgid "Device %s will always get the same address from the router. It takes effect at its next connection (reconnect Wi-Fi or the cable to apply it now)."
+msgstr ""
+
+#: view/mh7601/clients.js:102
+#: view/mh7601/clients.js:205
+#: view/mh7601/overview.js:112
+#: view/mh7601/wan.js:190
+msgid "Name"
+msgstr ""
+
+#: view/mh7601/clients.js:103
+msgid "Latin letters, digits and “-”; also used as its name in the network."
+msgstr ""
+
+#: view/mh7601/clients.js:106
+#: view/mh7601/system.js:362
+#: view/mh7601/system.js:538
+#: view/mh7601/system.js:558
+#: view/mh7601/wifi.js:187
+msgid "Cancel"
+msgstr ""
+
+#: view/mh7601/clients.js:126
+msgid "Name: Latin letters, digits and “-” only (not at the start or end)."
+msgstr ""
+
+#: view/mh7601/clients.js:128
+#: view/mh7601/clients.js:218
+msgid "Address %s is already reserved for %s."
+msgstr ""
+
+#: view/mh7601/clients.js:130
+msgid "Address %s is used now by %s. Choose another one."
+msgstr ""
+
+#: view/mh7601/clients.js:140
+msgid "cable (mesh)"
+msgstr ""
+
+#: view/mh7601/clients.js:145
+msgid "active"
+msgstr ""
+
+#: view/mh7601/clients.js:145
+msgid "inactive"
+msgstr ""
+
+#: view/mh7601/clients.js:159
+#: view/mh7601/overview.js:173
+msgid "Connection / access point"
+msgstr ""
+
+#: view/mh7601/clients.js:159
+msgid "Signal"
+msgstr ""
+
+#: view/mh7601/clients.js:159
+msgid "Speed ↓/↑"
+msgstr ""
+
+#: view/mh7601/clients.js:159
+msgid "Connected"
+msgstr ""
+
+#: view/mh7601/clients.js:159
+#: view/mh7601/overview.js:173
+msgid "Transferred ↓/↑"
+msgstr ""
+
+#: view/mh7601/clients.js:159
+msgid "Security / state"
+msgstr ""
+
+#: view/mh7601/clients.js:163
+msgid "Wi-Fi: %d, cable: %d. Updated every 5 seconds (satellite clients: every 30 seconds)."
+msgstr ""
+
+#: view/mh7601/clients.js:164
+msgid "Wi-Fi: %d, cable: %d. Updated every 5 seconds."
+msgstr ""
+
+#: view/mh7601/clients.js:166
+msgid "No connection to satellite: %s. Its clients are not shown here."
+msgstr ""
+
+#: view/mh7601/clients.js:168
+msgid "No connected devices"
+msgstr ""
+
+#: view/mh7601/clients.js:171
+msgid "Blocked devices"
+msgstr ""
+
+#: view/mh7601/clients.js:173
+#: view/mh7601/mesh.js:110
+#: view/mh7601/overview.js:106
+#: view/mh7601/overview.js:120
+#: view/mh7601/overview.js:184
+msgid "State"
+msgstr ""
+
+#: view/mh7601/clients.js:178
+msgid "connected now"
+msgstr ""
+
+#: view/mh7601/clients.js:178
+msgid "not connected now"
+msgstr ""
+
+#: view/mh7601/clients.js:196
+#: view/mh7601/clients.js:199
+msgid "Reserved addresses"
+msgstr ""
+
+#: view/mh7601/clients.js:197
+msgid "In access point mode addresses are given out by the main router: reserve them on its Clients page."
+msgstr ""
+
+#: view/mh7601/clients.js:200
+msgid "These devices always get the same address. Changes take effect at the device’s next connection."
+msgstr ""
+
+#: view/mh7601/clients.js:232
+#: view/mh7601/overview.js:106
+#: view/mh7601/overview.js:176
+#: view/mh7601/overview.js:184
+#: menu.d/luci-app-mh7601.json:admin/clients
+msgid "Clients"
+msgstr ""
+
+#: view/mh7601/clients.js:234
+msgid "↓ = from the router to the device (download), ↑ = from the device. Speed is that of the last packet (may be low when idle, this is normal). For wired devices only the IP and whether it is active are shown (traffic counters are not available for them yet)."
+msgstr ""
+
+#: view/mh7601/common.js:65
+msgid "%d s"
+msgstr ""
+
+#: view/mh7601/common.js:66
+msgid "%d d"
+msgstr ""
+
+#: view/mh7601/common.js:66
+msgid "%d h"
+msgstr ""
+
+#: view/mh7601/common.js:66
+msgid "%d min"
+msgstr ""
+
+#: view/mh7601/common.js:72
+msgid "%d s ago"
+msgstr ""
+
+#: view/mh7601/common.js:72
+msgid "%d min ago"
+msgstr ""
+
+#: view/mh7601/common.js:73
+msgid "%d h ago"
+msgstr ""
+
+#: view/mh7601/common.js:79
+msgid "%s GB"
+msgstr ""
+
+#: view/mh7601/common.js:80
+#: view/mh7601/log.js:44
+#: view/mh7601/log.js:307
+#: view/mh7601/log.js:307
+#: view/mh7601/log.js:307
+msgid "%s MB"
+msgstr ""
+
+#: view/mh7601/common.js:81
+#: view/mh7601/log.js:44
+#: view/mh7601/log.js:307
+#: view/mh7601/log.js:307
+msgid "%s KB"
+msgstr ""
+
+#: view/mh7601/common.js:81
+msgid "%s B"
+msgstr ""
+
+#: view/mh7601/common.js:87
+msgid "%s Mbit/s"
+msgstr ""
+
+#: view/mh7601/common.js:88
+msgid "%s kbit/s"
+msgstr ""
+
+#: view/mh7601/common.js:100
+#: view/mh7601/overview.js:182
+#: view/mh7601/overview.js:182
+msgid "this router"
+msgstr ""
+
+#: view/mh7601/common.js:119
+msgid "%s (mesh satellite)"
+msgstr ""
+
+#: view/mh7601/common.js:119
+msgid "satellite"
+msgstr ""
+
+#: view/mh7601/common.js:120
+msgid "%s (main router)"
+msgstr ""
+
+#: view/mh7601/common.js:151
+msgid "Enter an IPv4 address, for example 192.168.1.50."
+msgstr ""
+
+#: view/mh7601/common.js:154
+msgid "The address must be in the router network (%s), not the address of the router itself."
+msgstr ""
+
+#: view/mh7601/log.js:47
+msgid "Boot #%s"
+msgstr ""
+
+#: view/mh7601/log.js:54
+msgid "<hidden>"
+msgstr ""
+
+#: view/mh7601/log.js:80
+msgid "Current boot (#%s)"
+msgstr ""
+
+#: view/mh7601/log.js:85
+msgid "All saved boots"
+msgstr ""
+
+#: view/mh7601/log.js:100
+msgid "Getting the list of satellite logs…"
+msgstr ""
+
+#: view/mh7601/log.js:102
+#: view/mh7601/log.js:147
+msgid "no reply"
+msgstr ""
+
+#: view/mh7601/log.js:105
+msgid "Satellite log unavailable: %s"
+msgstr ""
+
+#: view/mh7601/log.js:170
+msgid "Loading…"
+msgstr ""
+
+#: view/mh7601/log.js:189
+msgid "last %d lines"
+msgstr ""
+
+#: view/mh7601/log.js:190
+msgid "period %s – %s"
+msgstr ""
+
+#: view/mh7601/log.js:190
+msgid "all lines"
+msgstr ""
+
+#: view/mh7601/log.js:192
+msgid "MH7601 log of satellite %s"
+msgstr ""
+
+#: view/mh7601/log.js:192
+msgid "MH7601 log"
+msgstr ""
+
+#: view/mh7601/log.js:193
+msgid "all boots"
+msgstr ""
+
+#: view/mh7601/log.js:193
+msgid "boot #%s"
+msgstr ""
+
+#: view/mh7601/log.js:194
+msgid "errors/warnings only"
+msgstr ""
+
+#: view/mh7601/log.js:195
+msgid "lines: %d"
+msgstr ""
+
+#: view/mh7601/log.js:196
+msgid "firmware %s"
+msgstr ""
+
+#: view/mh7601/log.js:196
+msgid "router time %s"
+msgstr ""
+
+#: view/mh7601/log.js:197
+msgid "uptime %d min"
+msgstr ""
+
+#: view/mh7601/log.js:198
+msgid "NTP OK"
+msgstr ""
+
+#: view/mh7601/log.js:198
+msgid "NTP not synchronized (time may lag)"
+msgstr ""
+
+#: view/mh7601/log.js:201
+msgid "Lines: %d, size %s"
+msgstr ""
+
+#: view/mh7601/log.js:203
+msgid "Error reading the log: %s"
+msgstr ""
+
+#: view/mh7601/log.js:240
+msgid "This router"
+msgstr ""
+
+#: view/mh7601/log.js:242
+msgid "Satellite %s (%s)"
+msgstr ""
+
+#: view/mh7601/log.js:259
+msgid "View and copy"
+msgstr ""
+
+#: view/mh7601/log.js:260
+#: view/mh7601/mesh.js:110
+#: view/mh7601/overview.js:110
+#: view/mh7601/system.js:282
+msgid "Router"
+msgstr ""
+
+#: view/mh7601/log.js:262
+msgid "The satellite log is fetched from it on request (not stored in the flash of this router)."
+msgstr ""
+
+#: view/mh7601/log.js:263
+msgid "Boot"
+msgstr ""
+
+#: view/mh7601/log.js:264
+msgid "Each router reboot = a separate log."
+msgstr ""
+
+#: view/mh7601/log.js:265
+msgid "What to show"
+msgstr ""
+
+#: view/mh7601/log.js:266
+msgid "everything"
+msgstr ""
+
+#: view/mh7601/log.js:266
+msgid "last lines"
+msgstr ""
+
+#: view/mh7601/log.js:266
+msgid "for a period"
+msgstr ""
+
+#: view/mh7601/log.js:268
+msgid "Number of lines"
+msgstr ""
+
+#: view/mh7601/log.js:269
+msgid "Period"
+msgstr ""
+
+#: view/mh7601/log.js:272
+msgid "By router time. After a reboot without internet the router clock may lag (up to the save interval + reboot time) until NTP corrects it: look for the line “NTP: time corrected”."
+msgstr ""
+
+#: view/mh7601/log.js:274
+msgid "Filter"
+msgstr ""
+
+#: view/mh7601/log.js:274
+msgid "for example pppd, wifi, led-status"
+msgstr ""
+
+#: view/mh7601/log.js:276
+msgid "errors and warnings only"
+msgstr ""
+
+#: view/mh7601/log.js:277
+msgid "hide MAC addresses and external IPs"
+msgstr ""
+
+#: view/mh7601/log.js:278
+msgid "The PPPoE login and password are always hidden."
+msgstr ""
+
+#: view/mh7601/log.js:280
+msgid "Show"
+msgstr ""
+
+#: view/mh7601/log.js:282
+msgid "Download file"
+msgstr ""
+
+#: view/mh7601/log.js:290
+#: menu.d/luci-app-mh7601.json:admin/log
+msgid "Log"
+msgstr ""
+
+#: view/mh7601/log.js:291
+msgid "The router log is stored in flash and survives reboots. To send the log for diagnostics, choose what to show, press “Show” and “Copy”."
+msgstr ""
+
+#: view/mh7601/log.js:293
+msgid "Storage"
+msgstr ""
+
+#: view/mh7601/log.js:296
+msgid "Store the log in flash"
+msgstr ""
+
+#: view/mh7601/log.js:300
+msgid "How often to save"
+msgstr ""
+
+#: view/mh7601/log.js:301
+msgid "Also always on reboot. Less often = fewer flash writes, but more is lost on a sudden power loss."
+msgstr ""
+
+#: view/mh7601/log.js:303
+msgid "every minute"
+msgstr ""
+
+#: view/mh7601/log.js:303
+#: view/mh7601/log.js:303
+#: view/mh7601/log.js:303
+msgid "every %d min"
+msgstr ""
+
+#: view/mh7601/log.js:306
+msgid "Maximum size of all logs"
+msgstr ""
+
+#: view/mh7601/log.js:310
+msgid "Keep no longer than"
+msgstr ""
+
+#: view/mh7601/log.js:311
+#: view/mh7601/system.js:328
+msgid "7 days"
+msgstr ""
+
+#: view/mh7601/log.js:311
+msgid "14 days"
+msgstr ""
+
+#: view/mh7601/log.js:311
+msgid "30 days"
+msgstr ""
+
+#: view/mh7601/log.js:311
+msgid "no time limit"
+msgstr ""
+
+#: view/mh7601/mesh.js:23
+msgid "booting"
+msgstr ""
+
+#: view/mh7601/mesh.js:23
+#: view/mh7601/overview.js:19
+#: view/mh7601/system.js:76
+msgid "Wi-Fi error"
+msgstr ""
+
+#: view/mh7601/mesh.js:23
+msgid "no connection to the main router"
+msgstr ""
+
+#: view/mh7601/mesh.js:24
+msgid "no internet"
+msgstr ""
+
+#: view/mh7601/mesh.js:24
+msgid "internet OK"
+msgstr ""
+
+#: view/mh7601/mesh.js:24
+msgid "color preview"
+msgstr ""
+
+#: view/mh7601/mesh.js:31
+msgid "up %s"
+msgstr ""
+
+#: view/mh7601/mesh.js:32
+msgid "load %s"
+msgstr ""
+
+#: view/mh7601/mesh.js:32
+msgid "memory %d%%"
+msgstr ""
+
+#: view/mh7601/mesh.js:33
+msgid "LED: %s"
+msgstr ""
+
+#: view/mh7601/mesh.js:34
+msgid "off"
+msgstr ""
+
+#: view/mh7601/mesh.js:43
+msgid "switching to cable"
+msgstr ""
+
+#: view/mh7601/mesh.js:44
+msgid "switching to Wi-Fi"
+msgstr ""
+
+#: view/mh7601/mesh.js:44
+msgid "main router is checking EasyMesh (~3 min)"
+msgstr ""
+
+#: view/mh7601/mesh.js:49
+msgid "no reply yet"
+msgstr ""
+
+#: view/mh7601/mesh.js:55
+msgid "Found, waiting for “Add”"
+msgstr ""
+
+#: view/mh7601/mesh.js:56
+#: view/mh7601/system.js:542
+msgid "Switching…"
+msgstr ""
+
+#: view/mh7601/mesh.js:56
+msgid "Being added (switching to access point mode)"
+msgstr ""
+
+#: view/mh7601/mesh.js:57
+msgid "Working"
+msgstr ""
+
+#: view/mh7601/mesh.js:57
+msgid "No connection"
+msgstr ""
+
+#: view/mh7601/mesh.js:69
+msgid "Added: the satellite will get address %s and switch within ~1 min (its Wi-Fi will restart)."
+msgstr ""
+
+#: view/mh7601/mesh.js:77
+msgid "Switch %s to Wi-Fi backhaul (experimental)?"
+msgstr ""
+
+#: view/mh7601/mesh.js:78
+msgid "This router will enable EasyMesh: Wi-Fi here will drop twice for about 20 seconds, then ~3 minutes of checking the network name and password. If they change, the router restores the settings itself and reboots (~5 minutes without internet). The 5 GHz guest network on this router becomes unavailable (the backhaul takes its channel)."
+msgstr ""
+
+#: view/mh7601/mesh.js:81
+msgid "After the check the satellite reboots and connects to this router over Wi-Fi (its WAN port leaves the network)."
+msgstr ""
+
+#: view/mh7601/mesh.js:82
+msgid "If there is no connection within 5 minutes after start or its Wi-Fi changes, the satellite returns to cable by itself."
+msgstr ""
+
+#: view/mh7601/mesh.js:83
+msgid "While the Wi-Fi backhaul works, changes on the Wi-Fi page are disabled."
+msgstr ""
+
+#: view/mh7601/mesh.js:84
+msgid "After the “Wi-Fi” status the cable can be unplugged."
+msgstr ""
+
+#: view/mh7601/mesh.js:85
+msgid "Return %s to cable backhaul?"
+msgstr ""
+
+#: view/mh7601/mesh.js:85
+msgid "FIRST connect the cable: LAN of this router → WAN of the satellite. The satellite will reboot."
+msgstr ""
+
+#: view/mh7601/mesh.js:90
+msgid "Wi-Fi of this router will restart twice (~20 s), then ~3 min of checking."
+msgstr ""
+
+#: view/mh7601/mesh.js:91
+msgid "Then the satellite switches and reboots (2–3 min)."
+msgstr ""
+
+#: view/mh7601/mesh.js:96
+msgid "Forget %s?"
+msgstr ""
+
+#: view/mh7601/mesh.js:97
+msgid "The satellite stays in access point mode, but stops receiving Wi-Fi changes and disappears from the list. To make it a normal router again: disconnect it from the main router and switch the mode in its panel."
+msgstr ""
+
+#: view/mh7601/mesh.js:110
+msgid "Address"
+msgstr ""
+
+#: view/mh7601/mesh.js:110
+msgid "Backhaul"
+msgstr ""
+
+#: view/mh7601/mesh.js:110
+msgid "Wi-Fi clients"
+msgstr ""
+
+#: view/mh7601/mesh.js:110
+msgid "Satellite status"
+msgstr ""
+
+#: view/mh7601/mesh.js:110
+msgid "Last contact"
+msgstr ""
+
+#: view/mh7601/mesh.js:119
+msgid "panel"
+msgstr ""
+
+#: view/mh7601/mesh.js:120
+msgid "%s (temporary)"
+msgstr ""
+
+#: view/mh7601/mesh.js:127
+msgid "Add as access point"
+msgstr ""
+
+#: view/mh7601/mesh.js:130
+msgid "Backhaul: cable"
+msgstr ""
+
+#: view/mh7601/mesh.js:130
+msgid "Backhaul: Wi-Fi"
+msgstr ""
+
+#: view/mh7601/mesh.js:132
+msgid "Forget"
+msgstr ""
+
+#: view/mh7601/mesh.js:139
+msgid "No satellites yet. Connect a new router (after ./deploy.sh new) with a cable: LAN port of this router → WAN port of the new one. It will appear here in ~1 min."
+msgstr ""
+
+#: view/mh7601/mesh.js:147
+msgid "signal %s dBm"
+msgstr ""
+
+#: view/mh7601/mesh.js:148
+#: view/mh7601/wifi.js:64
+msgid "channel %s"
+msgstr ""
+
+#: view/mh7601/mesh.js:149
+msgid "cable (WAN port)"
+msgstr ""
+
+#: view/mh7601/mesh.js:149
+msgid "none"
+msgstr ""
+
+#: view/mh7601/mesh.js:151
+msgid "This router works as an access point (satellite). Mesh is managed on the main router (the gateway of this network), page MH7601 → Mesh."
+msgstr ""
+
+#: view/mh7601/mesh.js:152
+msgid "This router works as an access point (satellite). Mesh is managed on the main router, page MH7601 → Mesh."
+msgstr ""
+
+#: view/mh7601/mesh.js:153
+msgid "Connection to the main router (backhaul):"
+msgstr ""
+
+#: view/mh7601/mesh.js:154
+msgid "switch not confirmed yet"
+msgstr ""
+
+#: view/mh7601/mesh.js:167
+msgid "A satellite is another MH7601 with our firmware, connected to this router with a cable. It serves the same Wi-Fi network (name and password are synchronized automatically) and takes addresses and internet from here."
+msgstr ""
+
+#: view/mh7601/mesh.js:169
+msgid "How to add: cable from the <strong>LAN port of this router</strong> to the <strong>WAN port of the new one</strong>, wait ~1 min, press “Add as access point”. At the end the satellite LED shows the same as here."
+msgstr ""
+
+#: view/mh7601/mesh.js:181
+msgid "Wi-Fi backhaul (experimental)"
+msgstr ""
+
+#: view/mh7601/mesh.js:183
+msgid "Satellites over Wi-Fi"
+msgstr ""
+
+#: view/mh7601/mesh.js:188
+msgid "Allow connecting satellites without a cable"
+msgstr ""
+
+#: view/mh7601/mesh.js:191
+msgid "To turn it off, first return all satellites to cable (button “Backhaul: cable”)."
+msgstr ""
+
+#: view/mh7601/mesh.js:192
+msgid "Uses the Broadcom EasyMesh stack of the vendor firmware. Works with one satellite, but it is an experiment: every switch costs several minutes without Wi-Fi, a failure is rolled back automatically with reboots. While it is active the Wi-Fi page is view-only and the 5 GHz guest network is unavailable. When enabled, a “Backhaul: Wi-Fi” button appears next to each satellite. Details: user guide, “Wireless mesh”."
+msgstr ""
+
+#: view/mh7601/mesh.js:204
+msgid "Enable the experimental Wi-Fi backhaul?"
+msgstr ""
+
+#: view/mh7601/mesh.js:204
+msgid "Nothing changes yet: a “Backhaul: Wi-Fi” button appears next to each satellite. Possible problems: several minutes without Wi-Fi during a switch, automatic rollback with reboots, slower satellite (one 5 GHz radio carries both the backhaul and the clients). Tested only with one satellite."
+msgstr ""
+
+#: view/mh7601/mesh.js:207
+msgid "Disable the experimental Wi-Fi backhaul?"
+msgstr ""
+
+#: view/mh7601/mesh.js:208
+msgid "This router still runs EasyMesh: it will restore its Wi-Fi settings from before EasyMesh and reboot (~5–7 minutes without Wi-Fi and internet, sometimes two reboots)."
+msgstr ""
+
+#: view/mh7601/mesh.js:213
+msgid "Restore started: the router will reboot in a few minutes. Open the panel again in ~7 minutes."
+msgstr ""
+
+#: view/mh7601/overview.js:18
+#: view/mh7601/system.js:77
+msgid "Booting"
+msgstr ""
+
+#: view/mh7601/overview.js:20
+#: view/mh7601/system.js:75
+msgid "No WAN connection"
+msgstr ""
+
+#: view/mh7601/overview.js:21
+#: view/mh7601/system.js:74
+msgid "WAN up, no internet"
+msgstr ""
+
+#: view/mh7601/overview.js:22
+#: view/mh7601/system.js:73
+msgid "Internet OK"
+msgstr ""
+
+#: view/mh7601/overview.js:23
+msgid "Color preview"
+msgstr ""
+
+#: view/mh7601/overview.js:26
+#: view/mh7601/system.js:48
+msgid "Main router"
+msgstr ""
+
+#: view/mh7601/overview.js:26
+#: view/mh7601/overview.js:184
+msgid "Access point"
+msgstr ""
+
+#: view/mh7601/overview.js:27
+msgid "Static IP"
+msgstr ""
+
+#: view/mh7601/overview.js:51
+msgid "processor %s °C"
+msgstr ""
+
+#: view/mh7601/overview.js:57
+msgid "measuring…"
+msgstr ""
+
+#: view/mh7601/overview.js:68
+msgid "synchronized (NTP)"
+msgstr ""
+
+#: view/mh7601/overview.js:69
+msgid "not synchronized: time may lag"
+msgstr ""
+
+#: view/mh7601/overview.js:70
+msgid "not synchronized since boot yet (without internet the time may lag)"
+msgstr ""
+
+#: view/mh7601/overview.js:93
+msgid "unknown"
+msgstr ""
+
+#: view/mh7601/overview.js:94
+#: view/mh7601/wan.js:22
+msgid "cable not connected"
+msgstr ""
+
+#: view/mh7601/overview.js:95
+#: view/mh7601/wan.js:24
+msgid "connected"
+msgstr ""
+
+#: view/mh7601/overview.js:95
+#: view/mh7601/wan.js:23
+msgid "cable connected, no connection"
+msgstr ""
+
+#: view/mh7601/overview.js:100
+msgid "enabled"
+msgstr ""
+
+#: view/mh7601/overview.js:100
+#: view/mh7601/overview.js:196
+#: view/mh7601/system.js:71
+#: view/mh7601/wifi.js:63
+msgid "disabled"
+msgstr ""
+
+#: view/mh7601/overview.js:106
+msgid "Band"
+msgstr ""
+
+#: view/mh7601/overview.js:106
+#: view/mh7601/wifi.js:167
+msgid "Channel"
+msgstr ""
+
+#: view/mh7601/overview.js:111
+msgid "Mode"
+msgstr ""
+
+#: view/mh7601/overview.js:113
+#: view/mh7601/system.js:162
+msgid "LED"
+msgstr ""
+
+#: view/mh7601/overview.js:114
+msgid "Firmware"
+msgstr ""
+
+#: view/mh7601/overview.js:114
+msgid "%s / kernel %s"
+msgstr ""
+
+#: view/mh7601/overview.js:115
+#: view/mh7601/overview.js:184
+msgid "Uptime"
+msgstr ""
+
+#: view/mh7601/overview.js:116
+msgid "Temperature"
+msgstr ""
+
+#: view/mh7601/overview.js:118
+#: view/mh7601/wan.js:42
+#: view/mh7601/wan.js:46
+msgid "Internet (WAN)"
+msgstr ""
+
+#: view/mh7601/overview.js:119
+#: view/mh7601/wan.js:57
+msgid "Connection type"
+msgstr ""
+
+#: view/mh7601/overview.js:121
+#: view/mh7601/wan.js:81
+msgid "IP address"
+msgstr ""
+
+#: view/mh7601/overview.js:122
+#: view/mh7601/wan.js:94
+msgid "Gateway"
+msgstr ""
+
+#: view/mh7601/overview.js:124
+msgid "Connected for"
+msgstr ""
+
+#: view/mh7601/overview.js:128
+msgid "Resources"
+msgstr ""
+
+#: view/mh7601/overview.js:129
+msgid "CPU"
+msgstr ""
+
+#: view/mh7601/overview.js:130
+msgid "Memory"
+msgstr ""
+
+#: view/mh7601/overview.js:131
+msgid "%s used of %s"
+msgstr ""
+
+#: view/mh7601/overview.js:132
+msgid "Flash (settings, log)"
+msgstr ""
+
+#: view/mh7601/overview.js:133
+#: view/mh7601/overview.js:134
+#: view/mh7601/overview.js:135
+msgid "%s of %s"
+msgstr ""
+
+#: view/mh7601/overview.js:134
+msgid "RAM disk /tmp"
+msgstr ""
+
+#: view/mh7601/overview.js:135
+msgid "Active connections"
+msgstr ""
+
+#: view/mh7601/overview.js:136
+msgid "WAN traffic since connected"
+msgstr ""
+
+#: view/mh7601/overview.js:137
+msgid "WAN speed now"
+msgstr ""
+
+#: view/mh7601/overview.js:138
+#: view/mh7601/system.js:205
+msgid "Router time"
+msgstr ""
+
+#: view/mh7601/overview.js:144
+msgid "load %s (cores: %s)"
+msgstr ""
+
+#: view/mh7601/overview.js:146
+msgid "%s%% busy, load %s"
+msgstr ""
+
+#: view/mh7601/overview.js:177
+msgid "Wi-Fi: %d, cable: %d."
+msgstr ""
+
+#: view/mh7601/overview.js:178
+msgid "All clients →"
+msgstr ""
+
+#: view/mh7601/overview.js:179
+msgid "Most traffic over Wi-Fi (since connected):"
+msgstr ""
+
+#: view/mh7601/overview.js:186
+msgid "Access points"
+msgstr ""
+
+#: view/mh7601/overview.js:188
+msgid "Mesh settings →"
+msgstr ""
+
+#: view/mh7601/overview.js:200
+msgid "working"
+msgstr ""
+
+#: view/mh7601/overview.js:200
+msgid "no connection"
+msgstr ""
+
+#: view/mh7601/overview.js:230
+msgid "MH7601: overview"
+msgstr ""
+
+#: view/mh7601/overview.js:232
+msgid "Operating mode change is waiting for confirmation."
+msgstr ""
+
+#: view/mh7601/overview.js:233
+msgid "Without confirmation the router will return to the previous mode in %d s."
+msgstr ""
+
+#: view/mh7601/overview.js:234
+msgid "Confirm on the “Settings” page"
+msgstr ""
+
+#: view/mh7601/system.js:48
+msgid "Access point (satellite)"
+msgstr ""
+
+#: view/mh7601/system.js:52
+msgid "Mode “%s” applied but not confirmed."
+msgstr ""
+
+#: view/mh7601/system.js:53
+msgid "Without confirmation the router will return to the previous mode by itself in %d s."
+msgstr ""
+
+#: view/mh7601/system.js:56
+#: view/mh7601/system.js:392
+msgid "Confirm"
+msgstr ""
+
+#: view/mh7601/system.js:59
+msgid "Mode rollback"
+msgstr ""
+
+#: view/mh7601/system.js:59
+msgid "Restoring the previous settings. The page may become unavailable at this address; open the address of the previous mode."
+msgstr ""
+
+#: view/mh7601/system.js:62
+msgid "Cancel (rollback)"
+msgstr ""
+
+#: view/mh7601/system.js:68
+msgid "white"
+msgstr ""
+
+#: view/mh7601/system.js:68
+msgid "red"
+msgstr ""
+
+#: view/mh7601/system.js:68
+msgid "amber"
+msgstr ""
+
+#: view/mh7601/system.js:68
+msgid "yellow"
+msgstr ""
+
+#: view/mh7601/system.js:69
+msgid "green"
+msgstr ""
+
+#: view/mh7601/system.js:69
+msgid "blue"
+msgstr ""
+
+#: view/mh7601/system.js:69
+msgid "cyan"
+msgstr ""
+
+#: view/mh7601/system.js:69
+msgid "purple"
+msgstr ""
+
+#: view/mh7601/system.js:71
+msgid "steady"
+msgstr ""
+
+#: view/mh7601/system.js:71
+msgid "blinking"
+msgstr ""
+
+#: view/mh7601/system.js:71
+msgid "blinking fast"
+msgstr ""
+
+#: view/mh7601/system.js:80
+msgid "UTC (no daylight saving time)"
+msgstr ""
+
+#: view/mh7601/system.js:80
+msgid "Kyiv"
+msgstr ""
+
+#: view/mh7601/system.js:92
+msgid "(behind/ahead of this device by %d min)"
+msgstr ""
+
+#: view/mh7601/system.js:116
+msgid "Could not show: %s"
+msgstr ""
+
+#: view/mh7601/system.js:119
+msgid "Show for 5 s"
+msgstr ""
+
+#: view/mh7601/system.js:163
+msgid "LED color and mode for each router state. “Show for 5 s” turns the selection on immediately, without saving; then the LED returns to the current state."
+msgstr ""
+
+#: view/mh7601/system.js:172
+msgid "Same as on the main router"
+msgstr ""
+
+#: view/mh7601/system.js:173
+msgid "Brightness and colors are taken from the main router (updated within ~30 s after changes there). Uncheck to configure the LED of this router separately."
+msgstr ""
+
+#: view/mh7601/system.js:179
+msgid "Brightness"
+msgstr ""
+
+#: view/mh7601/system.js:181
+msgid "normal"
+msgstr ""
+
+#: view/mh7601/system.js:182
+msgid "dimmed"
+msgstr ""
+
+#: view/mh7601/system.js:183
+msgid "off (LED does not light)"
+msgstr ""
+
+#: view/mh7601/system.js:193
+msgid "active now"
+msgstr ""
+
+#: view/mh7601/system.js:197
+msgid "Time"
+msgstr ""
+
+#: view/mh7601/system.js:198
+msgid "Without internet the router clock is not synchronized (there is no battery): after each reboot without WAN you can take the time from this device."
+msgstr ""
+
+#: view/mh7601/system.js:209
+msgid "Take the time from this device"
+msgstr ""
+
+#: view/mh7601/system.js:220
+msgid "Time zone"
+msgstr ""
+
+#: view/mh7601/system.js:222
+msgid "Europe"
+msgstr ""
+
+#: view/mh7601/system.js:227
+msgid "In access point mode it is taken from the main router."
+msgstr ""
+
+#: view/mh7601/system.js:238
+msgid "Time synchronization (NTP)"
+msgstr ""
+
+#: view/mh7601/system.js:238
+msgid "Works when there is internet."
+msgstr ""
+
+#: view/mh7601/system.js:242
+msgid "NTP servers"
+msgstr ""
+
+#: view/mh7601/system.js:246
+msgid "Operating mode"
+msgstr ""
+
+#: view/mh7601/system.js:247
+msgid "“Access point” = ethernet mesh satellite: the router connects to the main router with a cable, serves the same network and takes internet, DHCP and DNS from the main router. Set Wi-Fi (name, password) the same as on the main router. The parameters below apply only when switching to access point mode: first “Save & Apply”, then “Switch”."
+msgstr ""
+
+#: view/mh7601/system.js:253
+msgid "Now"
+msgstr ""
+
+#: view/mh7601/system.js:255
+msgid "(waiting for confirmation: %s)"
+msgstr ""
+
+#: view/mh7601/system.js:256
+msgid "address %s"
+msgstr ""
+
+#: view/mh7601/system.js:259
+msgid "Address in access point mode"
+msgstr ""
+
+#: view/mh7601/system.js:260
+msgid "A free address in the main router network outside the DHCP pool (pool .10–.254), for example %s, .3 for a second satellite."
+msgstr ""
+
+#: view/mh7601/system.js:265
+msgid "Main router address"
+msgstr ""
+
+#: view/mh7601/system.js:270
+msgid "Both ports in the network"
+msgstr ""
+
+#: view/mh7601/system.js:271
+msgid "The cable from the main router can go into either port (WAN or LAN), the other stays free for a wired device. If it does not work through the WAN port, use the LAN port."
+msgstr ""
+
+#: view/mh7601/system.js:276
+msgid "Name in access point mode"
+msgstr ""
+
+#: view/mh7601/system.js:290
+msgid "Reboot"
+msgstr ""
+
+#: view/mh7601/system.js:293
+#: view/mh7601/system.js:570
+msgid "Reboot the router"
+msgstr ""
+
+#: view/mh7601/system.js:294
+msgid "Internet and Wi-Fi will be gone for about 2 minutes."
+msgstr ""
+
+#: view/mh7601/system.js:303
+msgid "Local network (LAN)"
+msgstr ""
+
+#: view/mh7601/system.js:306
+msgid "Router address"
+msgstr ""
+
+#: view/mh7601/system.js:310
+msgid "DHCP: first address"
+msgstr ""
+
+#: view/mh7601/system.js:311
+msgid "Devices get addresses from %s on. .2–.9 stay free for mesh satellites."
+msgstr ""
+
+#: view/mh7601/system.js:315
+msgid "DHCP: number of addresses"
+msgstr ""
+
+#: view/mh7601/system.js:324
+msgid "The pool must end at .254 or lower (now %s–%s)."
+msgstr ""
+
+#: view/mh7601/system.js:326
+msgid "DHCP: lease time"
+msgstr ""
+
+#: view/mh7601/system.js:327
+msgid "How long a device keeps its address without renewing it."
+msgstr ""
+
+#: view/mh7601/system.js:328
+msgid "12 hours"
+msgstr ""
+
+#: view/mh7601/system.js:344
+msgid "Change…"
+msgstr ""
+
+#: view/mh7601/system.js:346
+msgid "Mesh satellites use addresses of this network. To change it, remove them on the Mesh page first and add them again afterwards."
+msgstr ""
+
+#: view/mh7601/system.js:347
+msgid "The address of this router and its network. Change it only if it conflicts with another network (for example the provider’s modem uses the same addresses)."
+msgstr ""
+
+#: view/mh7601/system.js:353
+msgid "Change the router address"
+msgstr ""
+
+#: view/mh7601/system.js:354
+msgid "New address (the network changes with it, the router is always .1): for example 192.168.50.1 or 10.0.0.1."
+msgstr ""
+
+#: view/mh7601/system.js:357
+msgid "Devices get addresses in the new network when they reconnect: after applying, reconnect Wi-Fi or the cable on this computer."
+msgstr ""
+
+#: view/mh7601/system.js:358
+msgid "Reserved addresses and port forwarding move to the new network automatically (same last number)."
+msgstr ""
+
+#: view/mh7601/system.js:359
+msgid "Then open the panel at the new address, log in and press “Confirm”. Without confirmation within 5 minutes the router returns the old address by itself."
+msgstr ""
+
+#: view/mh7601/system.js:366
+msgid "The address must look like A.B.C.1, for example 192.168.50.1."
+msgstr ""
+
+#: view/mh7601/system.js:372
+msgid "Address is changing"
+msgstr ""
+
+#: view/mh7601/system.js:373
+msgid "In a few seconds the router will be available at %s."
+msgstr ""
+
+#: view/mh7601/system.js:375
+msgid "Reconnect Wi-Fi or the cable on this computer (to get an address in the new network)."
+msgstr ""
+
+#: view/mh7601/system.js:376
+msgid "Open"
+msgstr ""
+
+#: view/mh7601/system.js:376
+msgid "log in and press “Confirm”."
+msgstr ""
+
+#: view/mh7601/system.js:377
+msgid "Without confirmation within 5 minutes the old address %s returns by itself."
+msgstr ""
+
+#: view/mh7601/system.js:381
+msgid "Change the address"
+msgstr ""
+
+#: view/mh7601/system.js:388
+msgid "New router address %s is not confirmed yet."
+msgstr ""
+
+#: view/mh7601/system.js:389
+msgid "Without confirmation the old address returns by itself in %d s."
+msgstr ""
+
+#: view/mh7601/system.js:395
+msgid "Returning the old address"
+msgstr ""
+
+#: view/mh7601/system.js:395
+msgid "The router returns the previous address. Reconnect Wi-Fi or the cable and open the panel at the old address."
+msgstr ""
+
+#: view/mh7601/system.js:397
+msgid "Return the old address"
+msgstr ""
+
+#: view/mh7601/system.js:405
+msgid "Language"
+msgstr ""
+
+#: view/mh7601/system.js:409
+msgid "Panel language for all browsers. Applied immediately, the page reloads."
+msgstr ""
+
+#: view/mh7601/system.js:426
+msgid "Administrator password"
+msgstr ""
+
+#: view/mh7601/system.js:429
+msgid "New password"
+msgstr ""
+
+#: view/mh7601/system.js:432
+msgid "Repeat the new password"
+msgstr ""
+
+#: view/mh7601/system.js:434
+msgid "Change password"
+msgstr ""
+
+#: view/mh7601/system.js:436
+msgid "Used to log in to the panel (user root). At least 8 characters. SSH accepts only the key, not the password."
+msgstr ""
+
+#: view/mh7601/system.js:443
+msgid "The password must be at least 8 characters long."
+msgstr ""
+
+#: view/mh7601/system.js:444
+msgid "The passwords do not match."
+msgstr ""
+
+#: view/mh7601/system.js:448
+msgid "Password changed. Use the new password the next time you log in."
+msgstr ""
+
+#: view/mh7601/system.js:456
+msgid "Automatic (as on this device)"
+msgstr ""
+
+#: view/mh7601/system.js:456
+msgid "Light"
+msgstr ""
+
+#: view/mh7601/system.js:456
+msgid "Dark"
+msgstr ""
+
+#: view/mh7601/system.js:458
+msgid "Appearance"
+msgstr ""
+
+#: view/mh7601/system.js:464
+msgid "“Automatic” follows the light or dark mode of the phone or computer. Applies to all who open the panel."
+msgstr ""
+
+#: view/mh7601/system.js:481
+msgid "Standard LuCI menus"
+msgstr ""
+
+#: view/mh7601/system.js:486
+msgid "Show Status, System, Services, Network (advanced)"
+msgstr ""
+
+#: view/mh7601/system.js:489
+msgid "For experienced users. Not every standard page works with this firmware: change Wi-Fi, Internet and the operating mode only on the MH7601 pages. Applied immediately, the page reloads."
+msgstr ""
+
+#: view/mh7601/system.js:509
+msgid "Switch mode"
+msgstr ""
+
+#: view/mh7601/system.js:513
+msgid "Switch to access point mode…"
+msgstr ""
+
+#: view/mh7601/system.js:513
+msgid "Return to main router mode…"
+msgstr ""
+
+#: view/mh7601/system.js:515
+msgid "Only for a second router (satellite)! The main router stops serving internet in this mode."
+msgstr ""
+
+#: view/mh7601/system.js:516
+msgid "The router becomes the main one again (address, DHCP and internet as before the switch)."
+msgstr ""
+
+#: view/mh7601/system.js:526
+msgid "Switch to access point mode?"
+msgstr ""
+
+#: view/mh7601/system.js:526
+msgid "Return to main router mode?"
+msgstr ""
+
+#: view/mh7601/system.js:528
+msgid "The router gets address %s, disables WAN and DHCP and takes internet from the main router over the cable. Within 5 minutes open %s (from a device in the main router network) and press “Confirm”. If not confirmed (for example, the page does not open), the router returns to the current mode by itself."
+msgstr ""
+
+#: view/mh7601/system.js:531
+msgid "The router restores the main router mode settings (its previous address, often the same as the main router!). First disconnect the cable from the main router and connect a computer directly to this router, otherwise there will be two identical addresses in the network. Within 5 minutes open the panel at the new address and press “Confirm”, otherwise it rolls back automatically."
+msgstr ""
+
+#: view/mh7601/system.js:535
+msgid "Settings changes:"
+msgstr ""
+
+#: view/mh7601/system.js:543
+msgid "The router is changing mode. In a few seconds this page will become unavailable."
+msgstr ""
+
+#: view/mh7601/system.js:544
+msgid "Open <a href=\"%s\">%s</a> and press “Confirm” (within 5 minutes)."
+msgstr ""
+
+#: view/mh7601/system.js:545
+msgid "Open the panel at the main router address and press “Confirm” (within 5 minutes)."
+msgstr ""
+
+#: view/mh7601/system.js:548
+msgid "Switch"
+msgstr ""
+
+#: view/mh7601/system.js:555
+msgid "Reboot the router?"
+msgstr ""
+
+#: view/mh7601/system.js:556
+msgid "Internet and Wi-Fi will be gone for about 2 minutes. Unsaved changes on the page will be lost."
+msgstr ""
+
+#: view/mh7601/system.js:561
+msgid "code %s"
+msgstr ""
+
+#: view/mh7601/system.js:562
+msgid "Rebooting…"
+msgstr ""
+
+#: view/mh7601/system.js:563
+msgid "Waiting for the router to become available again (usually up to 2 minutes)."
+msgstr ""
+
+#: view/mh7601/system.js:568
+msgid "Reboot failed: %s"
+msgstr ""
+
+#: view/mh7601/wan.js:24
+msgid "gateway %s"
+msgstr ""
+
+#: view/mh7601/wan.js:43
+msgid "The router works in access point mode: internet comes from the main router over the cable, WAN is not used. The mode is changed on the “Settings” page."
+msgstr ""
+
+#: view/mh7601/wan.js:47
+msgid "The connection type is given by your provider. PPPoE needs the login and password from the contract. After “Save & Apply” the LED should turn white (internet OK) or amber (no cable/connection/internet)."
+msgstr ""
+
+#: view/mh7601/wan.js:54
+msgid "Current state"
+msgstr ""
+
+#: view/mh7601/wan.js:58
+msgid "DHCP (automatic)"
+msgstr ""
+
+#: view/mh7601/wan.js:59
+msgid "PPPoE (login and password)"
+msgstr ""
+
+#: view/mh7601/wan.js:60
+msgid "Static IP address"
+msgstr ""
+
+#: view/mh7601/wan.js:64
+msgid "PPPoE login"
+msgstr ""
+
+#: view/mh7601/wan.js:67
+msgid "Enter the login"
+msgstr ""
+
+#: view/mh7601/wan.js:69
+msgid "PPPoE password"
+msgstr ""
+
+#: view/mh7601/wan.js:73
+#: view/mh7601/wifi.js:49
+msgid "Enter the password"
+msgstr ""
+
+#: view/mh7601/wan.js:75
+msgid "Service name"
+msgstr ""
+
+#: view/mh7601/wan.js:76
+msgid "Usually empty. Fill in only if your provider requires it."
+msgstr ""
+
+#: view/mh7601/wan.js:86
+msgid "Netmask"
+msgstr ""
+
+#: view/mh7601/wan.js:100
+msgid "Provider DNS"
+msgstr ""
+
+#: view/mh7601/wan.js:101
+msgid "Uncheck to set your own DNS servers below."
+msgstr ""
+
+#: view/mh7601/wan.js:107
+msgid "DNS servers"
+msgstr ""
+
+#: view/mh7601/wan.js:108
+msgid "For example 1.1.1.1 (Cloudflare), 8.8.8.8 (Google), 9.9.9.9 (Quad9). Devices keep using the router as DNS; the router asks these servers. Applying reconnects the internet for a few seconds."
+msgstr ""
+
+#: view/mh7601/wan.js:115
+msgid "VLAN ID"
+msgstr ""
+
+#: view/mh7601/wan.js:116
+msgid "Only if your provider requires a tagged VLAN (1–4094). Empty = no VLAN. Experimental: not yet tested on this hardware."
+msgstr ""
+
+#: view/mh7601/wan.js:128
+msgid "MTU"
+msgstr ""
+
+#: view/mh7601/wan.js:129
+msgid "Empty = automatic (1500, 1492 for PPPoE)."
+msgstr ""
+
+#: view/mh7601/wan.js:134
+msgid "MAC address"
+msgstr ""
+
+#: view/mh7601/wan.js:135
+msgid "Empty = the router's own address. If the provider binds the connection to your previous router, enter its WAN MAC (often the address on its sticker + 1 in the last digit) and disconnect the previous router."
+msgstr ""
+
+#: view/mh7601/wan.js:137
+#: view/mh7601/wifi.js:74
+msgid "Now: %s"
+msgstr ""
+
+#: view/mh7601/wan.js:142
+msgid "Format: six pairs of hex digits separated by colons, e.g. AA:BB:CC:DD:EE:FF"
+msgstr ""
+
+#: view/mh7601/wan.js:143
+msgid "Multicast address: the first pair must be even"
+msgstr ""
+
+#: view/mh7601/wan.js:144
+msgid "Invalid address"
+msgstr ""
+
+#: view/mh7601/wan.js:171
+msgid "Port forwarding"
+msgstr ""
+
+#: view/mh7601/wan.js:172
+msgid "Connections from the internet to an external port go to a device in the home network. Works only if the provider gives the router a public IP address (not behind the provider’s NAT)."
+msgstr ""
+
+#: view/mh7601/wan.js:191
+msgid "for example, NAS"
+msgstr ""
+
+#: view/mh7601/wan.js:193
+msgid "Protocol"
+msgstr ""
+
+#: view/mh7601/wan.js:199
+msgid "External port"
+msgstr ""
+
+#: view/mh7601/wan.js:199
+msgid "A port or a range, for example 8080 or 5000-5010."
+msgstr ""
+
+#: view/mh7601/wan.js:208
+msgid "Choose a device."
+msgstr ""
+
+#: view/mh7601/wan.js:211
+msgid "Port on the device"
+msgstr ""
+
+#: view/mh7601/wan.js:211
+msgid "Empty = the same as the external port."
+msgstr ""
+
+#: view/mh7601/wan.js:213
+msgid "same"
+msgstr ""
+
+#: view/mh7601/wan.js:215
+msgid "Enabled"
+msgstr ""
+
+#: view/mh7601/wifi.js:42
+msgid "Enter the network name"
+msgstr ""
+
+#: view/mh7601/wifi.js:44
+msgid "Name too long: %d bytes, maximum 32 (non-Latin letters take 2 bytes each)"
+msgstr ""
+
+#: view/mh7601/wifi.js:50
+msgid "Only Latin letters, digits and ASCII symbols"
+msgstr ""
+
+#: view/mh7601/wifi.js:53
+msgid "From 8 to 23 characters (now %d): the router firmware truncates longer ones"
+msgstr ""
+
+#: view/mh7601/wifi.js:63
+msgid "running"
+msgstr ""
+
+#: view/mh7601/wifi.js:65
+msgid "clients: %s"
+msgstr ""
+
+#: view/mh7601/wifi.js:95
+msgid "Wi-Fi backhaul is enabled (EasyMesh, experimental): Wi-Fi changes on this page are temporarily disabled. To change the name or password, first switch the backhaul back to cable (main router → Mesh)."
+msgstr ""
+
+#: view/mh7601/wifi.js:97
+msgid "Network name: %s"
+msgstr ""
+
+#: view/mh7601/wifi.js:101
+msgid "Main network for 2.4 and 5 GHz. After “Save & Apply” Wi-Fi restarts (~15 seconds): devices disconnect and should reconnect (with the new name/password if you changed them). Wired connections to the router are not interrupted."
+msgstr ""
+
+#: view/mh7601/wifi.js:109
+msgid "Enable 2.4 GHz"
+msgstr ""
+
+#: view/mh7601/wifi.js:110
+msgid "Enable 5 GHz"
+msgstr ""
+
+#: view/mh7601/wifi.js:112
+msgid "Network name (SSID)"
+msgstr ""
+
+#: view/mh7601/wifi.js:120
+msgid "Separate name for 5 GHz"
+msgstr ""
+
+#: view/mh7601/wifi.js:121
+msgid "Usually not needed: with one name the device picks the band itself."
+msgstr ""
+
+#: view/mh7601/wifi.js:128
+msgid "5 GHz network name"
+msgstr ""
+
+#: view/mh7601/wifi.js:137
+msgid "Password"
+msgstr ""
+
+#: view/mh7601/wifi.js:137
+msgid "From 8 to 23 characters (firmware limit), shared by 2.4 and 5 GHz."
+msgstr ""
+
+#: view/mh7601/wifi.js:146
+msgid "Security"
+msgstr ""
+
+#: view/mh7601/wifi.js:147
+msgid "WPA2 (compatible with all devices)"
+msgstr ""
+
+#: view/mh7601/wifi.js:148
+msgid "WPA2/WPA3 (newer devices use WPA3)"
+msgstr ""
+
+#: view/mh7601/wifi.js:159
+msgid "Hidden network"
+msgstr ""
+
+#: view/mh7601/wifi.js:160
+msgid "The network name is not shown in the list of networks: to connect, enter the name and the password manually. Already connected devices stay connected. This does not add real security, and some older devices and TVs connect to hidden networks less reliably."
+msgstr ""
+
+#: view/mh7601/wifi.js:168
+msgid "Selected automatically (acsd2)."
+msgstr ""
+
+#: view/mh7601/wifi.js:170
+msgid "2.4 GHz"
+msgstr ""
+
+#: view/mh7601/wifi.js:170
+msgid "5 GHz"
+msgstr ""
+
+#: view/mh7601/wifi.js:181
+msgid "Apply Wi-Fi settings?"
+msgstr ""
+
+#: view/mh7601/wifi.js:182
+msgid "Wi-Fi will restart for about 15 seconds. If you are connected over Wi-Fi, the page will lose connection for that time: reconnect (with the new details if you changed them) and reload the page."
+msgstr ""
+
+#: view/mh7601/wifi.js:185
+msgid "There is no automatic rollback: check the name and password before applying."
+msgstr ""
+
+#: view/mh7601/wifi.js:191
+msgid "Apply"
+msgstr ""
+
+#: mh7601/menu.js:113
+msgid "Advanced"
+msgstr ""
+
+#: menu.d/luci-app-mh7601.json:admin/overview
+msgid "Overview"
+msgstr ""
+
+#: menu.d/luci-app-mh7601.json:admin/mesh
+msgid "Mesh"
+msgstr ""
+
+#: menu.d/luci-app-mh7601.json:admin/internet
+msgid "Internet"
+msgstr ""
+
+#: menu.d/luci-app-mh7601.json:admin/wifi
+msgid "Wi-Fi"
+msgstr ""

@@ -1,0 +1,205 @@
+{
+	"admin/overview": {
+		"title": "Overview",
+		"order": 1,
+		"action": {
+			"type": "view",
+			"path": "mh7601/overview"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/clients": {
+		"title": "Clients",
+		"order": 2,
+		"action": {
+			"type": "view",
+			"path": "mh7601/clients"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mesh": {
+		"title": "Mesh",
+		"order": 3,
+		"action": {
+			"type": "view",
+			"path": "mh7601/mesh"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/activity": {
+		"title": "Activity",
+		"order": 4,
+		"action": {
+			"type": "view",
+			"path": "mh7601/activity"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/internet": {
+		"title": "Internet",
+		"order": 5,
+		"action": {
+			"type": "view",
+			"path": "mh7601/wan"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/wifi": {
+		"title": "Wi-Fi",
+		"order": 6,
+		"action": {
+			"type": "view",
+			"path": "mh7601/wifi"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/settings": {
+		"title": "Settings",
+		"order": 7,
+		"action": {
+			"type": "view",
+			"path": "mh7601/system"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/log": {
+		"title": "Log",
+		"order": 8,
+		"action": {
+			"type": "view",
+			"path": "mh7601/log"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mh7601": {
+		"action": {
+			"type": "alias",
+			"path": "admin/overview"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mh7601/overview": {
+		"action": {
+			"type": "alias",
+			"path": "admin/overview"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mh7601/clients": {
+		"action": {
+			"type": "alias",
+			"path": "admin/clients"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mh7601/mesh": {
+		"action": {
+			"type": "alias",
+			"path": "admin/mesh"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mh7601/activity": {
+		"action": {
+			"type": "alias",
+			"path": "admin/activity"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mh7601/wan": {
+		"action": {
+			"type": "alias",
+			"path": "admin/internet"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mh7601/wifi": {
+		"action": {
+			"type": "alias",
+			"path": "admin/wifi"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mh7601/system": {
+		"action": {
+			"type": "alias",
+			"path": "admin/settings"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	},
+	"admin/mh7601/log": {
+		"action": {
+			"type": "alias",
+			"path": "admin/log"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-mh7601"
+			]
+		}
+	}
+}

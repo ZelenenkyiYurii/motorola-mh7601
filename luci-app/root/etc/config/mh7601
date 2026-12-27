@@ -1,0 +1,29 @@
+config mh7601 'main'
+	# router | ap; change only with mh7601-mode / the panel (Settings), not by hand
+	option mode 'router'
+	# ap mode (ethernet mesh satellite): own address, main router, bridge of both ports
+	# ap_ipaddr / ap_gateway: unset = .2 / .1 of the current LAN network (mesh satellites get them from the main router)
+	option ap_netmask '255.255.255.0'
+	option ap_uplink_wan '1'
+	option ap_hostname 'MH7601-AP'
+
+config log 'log'
+	option enabled '1'
+	# how often to flush the log to flash, seconds (and always on reboot)
+	option interval '300'
+	# total size of all saved logs, KB
+	option max_kb '1024'
+	# how many days to keep
+	option max_days '14'
+
+config activity 'activity'
+	# per-client domain and IP accounting (RAM only); 1 = on
+	option enabled '0'
+	option interval '60'
+	option retention_h '24'
+	option max_per_client '300'
+
+config ui 'ui'
+	# 1 = show the standard LuCI menus (Status, System, Network…); switch in "Settings"
+	option advanced '0'
+	option theme 'auto'

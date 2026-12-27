@@ -1,0 +1,23 @@
+<%#
+ motorola-mesh: "MH7601" theme = Bootstrap templates (LuCI 22.03, Apache-2.0) with these changes:
+ Bootstrap styles from /luci-static/bootstrap (this theme's media = /luci-static/mh7601: only theme.css),
+ menu: own renderer resources/mh7601/menu.js (footer.htm). Original: themes/bootstrap/ of LuCI 22.03
+-%>
+<%#
+ Copyright 2008 Steven Barth <steven@midlink.org>
+ Copyright 2008 Jo-Philipp Wich <jow@openwrt.org>
+ Copyright 2012 David Menting <david@nut-bolt.nl>
+ Licensed to the public under the Apache License 2.0.
+-%>
+
+<% local ver = require "luci.version" %>
+
+   <footer>
+    <a href="https://github.com/openwrt/luci">Powered by <%= ver.luciname %> (<%= ver.luciversion %>)</a> / <%= ver.distversion %>
+    <ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+   </footer>
+  </div>
+  <script type="text/javascript">L.require('mh7601.menu')</script>
+ </body>
+</html>
+

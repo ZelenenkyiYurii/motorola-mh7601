@@ -1,0 +1,9 @@
+# --- motorola-mesh: Minim cloud block (stage 3.2) ---
+# 18.215.222.49: api/my/releases/provision.minim.co (hardcoded in unum as curl-resolve)
+# 52.7.196.251: unum support-session (remote SSH tunnel)
+for ip in 18.215.222.49 52.7.196.251; do
+	for ch in OUTPUT FORWARD; do
+		while iptables -D $ch -d $ip -j DROP 2>/dev/null; do :; done
+		iptables -I $ch -d $ip -j DROP
+	done
+done

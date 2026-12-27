@@ -1,0 +1,156 @@
+#!/bin/sh
+# mh7601-lan: change the router's address in the local network (LAN) with auto-rollback (stage 10.2c.4).
+#
+#   mh7601-lan status              address, whether a confirmation is pending, time left, number of satellites
+#   mh7601-lan check IP            check without changes (exit 0 = allowed; otherwise the reason text)
+#   mh7601-lan apply IP [s]        apply (the network restarts after 2 s); without confirm within s (default 300) rollback
+#   mh7601-lan confirm             confirm (from the new address)
+#   mh7601-lan rollback [reason]   restore the configs saved before apply
+#   mh7601-lan boot                (init mh7601-mode, before the network) if apply was not confirmed before a reboot: rollback
+#
+# Router mode and a /24 network only, router = x.y.z.1 (mesh satellites .2–.9, DHCP from .10: the rest of the panel relies on this).
+# Reserved addresses (dhcp host) and port forwarding (firewall redirect) move to the new network (the same
+# last octet). Mesh satellites have static addresses in the old network: while there are any, the change is refused.
+
+CONFS="network dhcp firewall"
+ST=/etc/mh7601
+PENDING=$ST/lan-pending		# "<new IP> <deadline uptime> <timer pid>"
+BACKUP=$ST/lan-backup
+LOGT=mh7601-lan
+
+log() { logger -t $LOGT "$*"; echo "$*"; }
+up() { cut -d. -f1 /proc/uptime; }
+cur() { uci -q get network.lan.ipaddr; }
+
+sats() {	# number of approved/joined satellites
+	grep -lE '^state=(approved|joined)$' $ST/mesh/* 2>/dev/null | wc -l
+}
+
+# reason for refusal (empty = allowed)
+why_not() {
+	local ip="$1" a b c d wip wmask NETWORK BROADCAST
+	[ "$(uci -q get mh7601.main.mode)" = ap ] && { echo "the router is in access point mode"; return; }
+	[ -f $PENDING ] && { echo "the previous address change is not confirmed yet"; return; }
+	[ -f $ST/mode-pending ] && { echo "a mode change is not confirmed yet"; return; }
+	echo "$ip" | grep -qE '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.1$' || { echo "the address must look like A.B.C.1"; return; }
+	IFS=. read a b c d <<-EOF
+		$ip
+	EOF
+	[ "$b" -le 255 ] && [ "$c" -le 255 ] || { echo "not an IPv4 address"; return; }
+	case "$a.$b" in
+		10.*|192.168) ;;
+		172.*) [ "$b" -ge 16 ] && [ "$b" -le 31 ] || { echo "use a private network: 192.168.x.1, 10.x.y.1 or 172.16-31.x.1"; return; } ;;
+		*) echo "use a private network: 192.168.x.1, 10.x.y.1 or 172.16-31.x.1"; return ;;
+	esac
+	[ "$ip" = "$(cur)" ] && { echo "this is the current address"; return; }
+	[ "$(sats)" -gt 0 ] && { echo "mesh satellites use addresses of the current network: remove them on the Mesh page first, add them again after the change"; return; }
+	# must not overlap with the WAN network (routing would break)
+	wip=$(ifstatus wan 2>/dev/null | jsonfilter -q -e '@["ipv4-address"][0].address')
+	wmask=$(ifstatus wan 2>/dev/null | jsonfilter -q -e '@["ipv4-address"][0].mask')
+	if [ -n "$wip" ] && [ -n "$wmask" ]; then
+		eval "$(ipcalc.sh "$wip/$wmask")"
+		[ "$(ipn "$ip")" -ge "$(ipn "$NETWORK")" ] && [ "$(ipn "$ip")" -le "$(ipn "$BROADCAST")" ] && \
+			{ echo "this network is already used on the internet side (WAN $wip/$wmask)"; return; }
+		[ "${wip%.*}" = "${ip%.*}" ] && { echo "this network is already used on the internet side (WAN $wip)"; return; }
+	fi
+}
+
+ipn() { echo "$1" | awk -F. '{ printf "%d", (($1 * 256 + $2) * 256 + $3) * 256 + $4 }'; }
+
+# move addresses old_prefix.N -> new_prefix.N in sections of type $2 of config $1, option $3
+remap() {
+	local conf="$1" type="$2" opt="$3" op="$4" np="$5" s v
+	for s in $(uci -q -X show $conf | sed -n "s/^$conf\.\([^.=]*\)=$type\$/\1/p"); do
+		v=$(uci -q get $conf.$s.$opt) || continue
+		[ "${v%.*}" = "$op" ] || continue
+		uci set $conf.$s.$opt="$np.${v##*.}"
+		log "$conf $s: $opt $v -> $np.${v##*.}"
+	done
+}
+
+cmd_apply() {
+	local ip="$1" tmo="${2:-300}" f pid old err
+	err=$(why_not "$ip")
+	[ -z "$err" ] || { echo "$err" >&2; exit 2; }
+	case "$tmo" in ''|*[!0-9]*) tmo=300 ;; esac; [ "$tmo" -lt 120 ] && tmo=120
+	old=$(cur)
+	rm -rf $BACKUP; mkdir -p $BACKUP
+	for f in $CONFS; do cp -p /etc/config/$f $BACKUP/$f; done
+
+	# rollback timer detached from the session: the firmware has no nohup; start-stop-daemon -b (the script itself, not /bin/sh,
+	# otherwise ssd decides that "/bin/sh is already running")
+	start-stop-daemon -S -b -x /usr/sbin/mh7601-lan -- timer "$tmo"
+	echo "$ip $(( $(up) + tmo )) -" > $PENDING
+	sync
+	log "LAN address: $old -> $ip; automatic rollback in $tmo s without confirmation"
+
+	uci set network.lan.ipaddr="$ip"
+	uci set network.lan.netmask='255.255.255.0'
+	remap dhcp host ip "${old%.*}" "${ip%.*}"
+	remap firewall redirect dest_ip "${old%.*}" "${ip%.*}"
+	uci commit network; uci commit dhcp; uci commit firewall
+	# the panel's (rpcd) reply must go out before the network restarts
+	start-stop-daemon -S -b -x /usr/sbin/mh7601-lan -- reload-later
+}
+
+cmd_confirm() {
+	local ip d pid p
+	[ -f $PENDING ] || { echo "nothing to confirm"; return 0; }
+	read ip d pid < $PENDING
+	kill_timer
+	rm -f $PENDING; rm -rf $BACKUP; sync	# the copy (with the PPPoE password in network) is no longer needed
+	log "LAN address $ip confirmed"
+}
+
+cmd_rollback() {
+	local f why="${1:-manual}"
+	# unconfirmed change only: after confirm the copy is stale (it would roll back later DHCP / firewall changes)
+	[ -f $PENDING ] || { echo "nothing to roll back: no unconfirmed LAN change" >&2; exit 1; }
+	[ -d $BACKUP ] || { echo "no saved configs" >&2; exit 1; }
+	log "LAN address rollback ($why): restoring the configs saved before the change"
+	for f in $CONFS; do [ -f $BACKUP/$f ] && cp -p $BACKUP/$f /etc/config/$f; done
+	rm -f $PENDING; rm -rf $BACKUP; sync
+	[ "$why" = boot ] && return 0	# the network has not started yet
+	[ "$why" = timeout ] || kill_timer
+	reload_config
+	fw_restart
+	/etc/init.d/mh7601-activity reload 2>/dev/null
+	log "rollback done, LAN address: $(cur)"
+}
+
+# the vendor /etc/firewall.user adds "FORWARD ! -s <LAN network>/24 -i br-lan -j DROP" with the network at firewall start;
+# a reload does not update it (the old network would stay = no internet for the new one), restart rebuilds it
+fw_restart() { /etc/init.d/firewall restart >/dev/null 2>&1; }
+
+# timer = sh + a child sleep: kill both (otherwise sleep stays an orphan until the pause ends); the firmware has no pkill
+kill_timer() {
+	local p c
+	for p in $(pgrep -f "mh7601-lan timer"); do
+		for c in $(grep -l "^PPid:[[:space:]]*$p\$" /proc/[0-9]*/status 2>/dev/null); do c=${c#/proc/}; kill ${c%%/*} 2>/dev/null; done
+		kill $p 2>/dev/null
+	done
+}
+
+cmd_status() {
+	local ip d pid
+	echo "lan=$(cur)"
+	echo "sats=$(sats)"
+	if [ -f $PENDING ]; then
+		read ip d pid < $PENDING
+		echo "pending=$ip"
+		echo "remaining=$(( d - $(up) ))"
+	fi
+}
+
+case "$1" in
+	status) cmd_status ;;
+	check) e=$(why_not "$2"); [ -z "$e" ] && echo ok || { echo "$e"; exit 2; } ;;
+	apply) cmd_apply "$2" "$3" ;;
+	confirm) cmd_confirm ;;
+	rollback) cmd_rollback "$2" ;;
+	rollback-later) sleep 2; [ -f $PENDING ] && cmd_rollback panel ;;	# internal (rpcd: reply before the address changes)
+	boot) [ -f $PENDING ] && cmd_rollback boot; exit 0 ;;
+	timer) sleep "$2"; [ -f $PENDING ] && cmd_rollback timeout ;;	# internal (apply)
+	reload-later) sleep 2; reload_config; fw_restart; /etc/init.d/mh7601-activity reload 2>/dev/null ;;	# internal (apply)
+	*) sed -n '2,11p' "$0"; exit 1 ;;
+esac
