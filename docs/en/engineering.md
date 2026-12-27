@@ -399,6 +399,14 @@ console as stdin (it would eat the answers). Why not everything over HTTPS `/ubu
 (`/usr/share/rpcd/acl.d`) allow `file.exec` only for a fixed list (ping, `firewall restart`, sysupgrade…), and
 `file.write` only for a few paths. The LuCI login page answers HTTP 403 (with the form): both installers accept 200/403.
 
+`mh7601-install.exe`: `.github/workflows/windows-exe.yml` (windows-latest, Python 3.12, PyInstaller pinned) packs the
+script with `luci-app/root`, `luci-app/extra`, `deploy-remote.sh`, the bootstrap, CHANGELOG and a `VERSION` file (the
+tag) into one exe; frozen, the payload is read from `sys._MEIPASS`, `logs/` and `deploy.local` live next to the exe.
+The bootstrap is loaded from a file, so its imports (`json`, `http.cookiejar`, `urllib.parse`) are repeated in the
+installer, otherwise PyInstaller leaves them out (caught by `--self-test`, which the workflow runs on the built exe).
+On `release: published` the exe and its SHA-256 are attached to the release; manual runs keep an artifact. Unsigned:
+SmartScreen asks once ("More info" → "Run anyway").
+
 ---
 
 ## 11. Ethernet mesh protocol

@@ -11,6 +11,8 @@ Nothing is written to the router's flash partitions; a factory reset (reset butt
 """
 import argparse
 import getpass
+import http.cookiejar  # noqa: F401  used by scripts/mh7601-bootstrap.py, which is loaded from a file:
+import json  # noqa: F401  PyInstaller only bundles modules it sees imported here
 import importlib.util
 import io
 import os
@@ -22,10 +24,13 @@ import sys
 import tarfile
 import time
 import urllib.error
+import urllib.parse  # noqa: F401  (bootstrap)
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+FROZEN = getattr(sys, "frozen", False)	# mh7601-install.exe (PyInstaller): the payload files are packed inside
+ROOT = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parent	# payload source
+WORK = Path(sys.executable).resolve().parent if FROZEN else ROOT	# logs/ and deploy.local
 RDIR = "/tmp/mh7601-deploy"
 TESTED_FW = "2.0.1.390"
 HOME = Path.home()
@@ -61,7 +66,11 @@ def text_fix(data):
 
 
 def version():
+    if FROZEN and (ROOT / "VERSION").exists():	# written by the build (tag or commit)
+        return (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     try:
+        if FROZEN:
+            raise OSError("no git inside the exe")
         v = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10)
         if v.returncode == 0:
             d = subprocess.run(["git", "diff", "--quiet"], cwd=ROOT, timeout=10).returncode
@@ -181,7 +190,7 @@ def free_name():
 
 
 def protected(name):
-    f = ROOT / "deploy.local"
+    f = WORK / "deploy.local"
     if not f.exists():
         return False
     m = re.search(r'^\s*PROTECT="([^"]*)"', f.read_text(encoding="utf-8", errors="replace"), re.M)
@@ -255,9 +264,16 @@ def main():
     ap.add_argument("--ip", default="192.168.1.1", help="router address (default 192.168.1.1)")
     ap.add_argument("--key", default=str(HOME / ".ssh" / "id_router.pub"), help="public SSH key (ssh-rsa)")
     ap.add_argument("--show-password", action="store_true", help="type the router password visibly (to check spaces etc.)")
+    ap.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)	# build check: payload only, no network
     ap.add_argument("--password", help='router password, in quotes if it has spaces: --password "a b c". Stays in the '
                     "shell history (PowerShell saves it to a file): prefer --show-password")
     a = ap.parse_args()
+    if a.self_test:
+        _, n, v = build_payload("ssh-rsa SELFTEST self-test")
+        spec = importlib.util.spec_from_file_location("b", ROOT / "scripts" / "mh7601-bootstrap.py")
+        spec.loader.exec_module(importlib.util.module_from_spec(spec))
+        print(f"self-test ok: payload {n} files, version {v}, frozen {FROZEN}")
+        return
     name, ip, pub = a.name or free_name(), a.ip, Path(a.key).expanduser()
     if not re.fullmatch(r"[A-Za-z0-9._-]+", name):
         raise Fail(f"bad name: {name}")
@@ -318,7 +334,7 @@ def main():
         print("SSH with the key: ok")
 
     print("=== Step 4/5: checking the router")
-    logdir = ROOT / "logs"
+    logdir = WORK / "logs"
     logdir.mkdir(exist_ok=True)
     log = logdir / f"install-{name}-{time.strftime('%Y%m%d-%H%M%S')}.log"
     rc, out, err = r.run(f"rm -rf {RDIR} && mkdir -p {RDIR} && tar xf - -C {RDIR}", data=payload)
@@ -351,7 +367,7 @@ def main():
         cleanup()
         raise Fail("cancelled (nothing installed)")
 
-    print(f"=== Step 5/5: installing (log: {log.relative_to(ROOT)})")
+    print(f"=== Step 5/5: installing (log: {log.relative_to(WORK)})")
     p = subprocess.Popen(r.base + [f"sh {RDIR}/install.sh install{args}"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT)
     with open(log, "w", encoding="utf-8", newline="\n") as lf:
@@ -362,13 +378,13 @@ def main():
                 print(line, flush=True)
     if p.wait() != 0:
         cleanup()
-        raise Fail(f"installation failed, details: {log.relative_to(ROOT)}")
+        raise Fail(f"installation failed, details: {log.relative_to(WORK)}")
     cleanup()
     time.sleep(3)	# dropbear restarted
     deployed = r.run("cat /etc/mh7601/deployed", timeout=60)[1].strip()
     code = https_ok(ip)
     if not deployed or code not in (200, 403):	# LuCI 22.03 serves its login form with 403
-        print(f"  ! check after installation: SSH='{deployed or 'none'}', panel HTTP {code} (details: {log.relative_to(ROOT)})")
+        print(f"  ! check after installation: SSH='{deployed or 'none'}', panel HTTP {code} (details: {log.relative_to(WORK)})")
     print(f"""
 Done: {name}, version {deployed or '?'}.
   Panel:    https://{ip}/  (login root, the same password, from the sticker; the browser will warn about the certificate:

@@ -25,7 +25,12 @@ everything needed to run the routers without the cloud. Flash partitions are nev
   switched on in the Mesh page; tested with one satellite, see the user guide, "Wireless mesh".
 
 ## Quick start
-Requirements: a PC with **Windows, macOS or Linux** with Python 3 (the OpenSSH client is built into Windows 10/11 and
+**Windows, easiest:** download `mh7601-install.exe` from the [latest release](../../releases/latest), connect the PC to
+a LAN port of the router (factory state), double-click the exe and enter the administrator password from the router's
+sticker. Windows may warn about an unknown publisher (the exe is not signed): "More info" → "Run anyway". The exe is
+built from this repository by GitHub Actions (`.github/workflows/windows-exe.yml`); its SHA-256 is next to it.
+
+**Any system:** a PC with **Windows, macOS or Linux** with Python 3 (the OpenSSH client is built into Windows 10/11 and
 macOS), an Ethernet cable, and the administrator password from the router's sticker.
 Get a copy of this repository ("Code" → "Download ZIP" or `git clone`), connect the PC to a LAN port of the router
 (factory state), then in the repository folder:

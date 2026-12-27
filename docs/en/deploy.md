@@ -6,7 +6,11 @@ change, as the panel itself would do. Running it again is safe. Українсь
 
 Every router gets the same firmware; the role (main router or mesh satellite) is chosen later in the panel.
 
-There are two installers that do the same:
+There are three ways that do the same:
+* **`mh7601-install.exe`** (Windows, nothing to install): download it from the latest release on GitHub and
+  double-click it. Windows SmartScreen may say "Windows protected your PC" (the exe is not signed): "More info" →
+  "Run anyway". It is `mh7601-install.py` packed with Python by GitHub Actions; options work the same
+  (`mh7601-install.exe router3 --ip ADDRESS`), the log goes to `logs\` next to the exe.
 * **`mh7601-install.py`**: Windows, macOS and Linux. Needs Python 3 and the OpenSSH client, nothing else.
 * **`./deploy.sh new`**: Linux or Windows with WSL (bash, `ssh`, `curl`, `python3`); also has the maintenance commands
   (`check`, `wifi`, `rollback`, see below).

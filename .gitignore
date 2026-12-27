@@ -7,3 +7,6 @@ __pycache__/
 logs/
 deploy.local
 scripts/export-public.local
+build/
+dist/
+*.spec

@@ -19,7 +19,7 @@ case "$DST/" in "$SRC"/*) echo "ERROR: DIR must be outside the repository" >&2; 
 
 # Whitelist: tracked files only (git ls-files), so ignored local files (logs/, deploy.local, dumps) never leak.
 INCLUDE=(
-	README.md CHANGELOG.md LICENSE AGENTS.md .gitignore .gitattributes deploy.sh mh7601-install.py
+	README.md CHANGELOG.md LICENSE AGENTS.md .gitignore .gitattributes deploy.sh mh7601-install.py .github
 	luci-app
 	scripts/deploy-remote.sh scripts/mh7601-bootstrap.py scripts/mh7601-icons.py scripts/export-public.sh
 	scripts/i18n/mh7601-i18n.py scripts/i18n/render-test.js scripts/i18n/render-data.js

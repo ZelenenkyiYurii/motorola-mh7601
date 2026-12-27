@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.1 — 2026-12-28
+
+### Install
+- `mh7601-install.exe`: the installer for Windows without Python (download from the release, double-click). Built by
+  GitHub Actions from this repository and attached to each release with its SHA-256; tested from Windows 11.
+
 ## v1.0.0 — 2026-12-27
 
 First public release. Tested on three MH7601 units with vendor firmware 2.0.1.390 (main router with PPPoE, one
